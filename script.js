@@ -102,7 +102,8 @@ const GAMES = [
   { id: "blaster", title: "Type Blaster", category: "typing", emoji: "🚀", tag: "Typing", desc: "Words fall from the sky — type them before they land. 3 lives. How long can you survive?", descBn: "আকাশ থেকে শব্দ পড়ছে — পড়ার আগে টাইপ করে ধ্বংস করো! ৩টা লাইফ, কতক্ষণ টিকবে?" },
   { id: "aim", title: "Aim Trainer", category: "reflex", emoji: "🎯", tag: "New", desc: "Targets pop up — smash them as fast as you can. 20 seconds, how sharp is your aim?", descBn: "টার্গেট ফুটে উঠবে — যত দ্রুত সম্ভব ক্লিক করো! ২০ সেকেন্ডে কত ভালো এইম তোমার?" },
   { id: "runner", title: "Neon Runner", category: "arcade", emoji: "🏃", tag: "New", desc: "Run, jump, dodge! Press Space or tap to jump over obstacles. How far can you go?", descBn: "দৌড়াও, জাম্প দাও, বাধা এড়াও! Space বা ট্যাপ করে জাম্প — কত দূর পারো?" },
-  { id: "maze", title: "Neon Maze", category: "puzzle", emoji: "🧭", tag: "New", desc: "A new glowing maze every time — use arrow keys to reach the 🏁 before time runs out!", descBn: "প্রতিবার নতুন জ্বলজ্বলে মেজ — arrow key দিয়ে সময় শেষ হওয়ার আগে 🏁 পর্যন্ত পৌঁছাও!" }
+  { id: "maze", title: "Neon Maze", category: "puzzle", emoji: "🧭", tag: "New", desc: "A new glowing maze every time — use arrow keys to reach the 🏁 before time runs out!", descBn: "প্রতিবার নতুন জ্বলজ্বলে মেজ — arrow key দিয়ে সময় শেষ হওয়ার আগে 🏁 পর্যন্ত পৌঁছাও!" },
+  { id: "duel", title: "Bike Duel (2 Player)", category: "typing", emoji: "\u2694\ufe0f", tag: "Multiplayer", desc: "Race a friend! Same-device 2-player typing duel \u2014 or play ONLINE with a friend code!", descBn: "\u09ac\u09a8\u09cd\u09a7\u09c1\u09b0 \u09b8\u09be\u09a5\u09c7 \u09b0\u09c7\u09b8! \u098f\u0995\u0987 \u09ab\u09cb\u09a8\u09c7 \u09e8 \u099c\u09a8\u09c7\u09b0 \u099f\u09be\u0987\u09aa\u09bf\u0982 \u09a1\u09c1\u09af\u09bc\u09c7\u09b2 \u2014 \u0985\u09a5\u09ac\u09be friend code \u09a6\u09bf\u09af\u09bc\u09c7 \u0985\u09a8\u09b2\u09be\u0987\u09a8\u09c7 \u0996\u09c7\u09b2\u09cb!" }
 ];
 const CATEGORIES = { arcade: "Arcade", reflex: "Reflex", puzzle: "Puzzle", typing: "Typing" };
 
@@ -207,6 +208,7 @@ function updateUser(patch) {
   if (!users[name]) return;
   Object.assign(users[name], patch);
   saveUsers(users);
+  Cloud.save(currentUser());
 }
 function levelOf(xp) { return Math.floor(xp / XP_PER_LEVEL) + 1; }
 
@@ -437,6 +439,7 @@ function renderProfile() {
 
   renderStreakTrack(user.streak || 0);
   tickRewardTimer();
+  Cloud.renderStatus();
   renderBadges();
   renderWeekly();
 
@@ -475,6 +478,15 @@ function renderLeaderboard() {
   if (!body) return;
   const user = currentUser();
   const rows = BOTS.map(function (b) { return { username: b.username, avatar: b.avatar, xp: b.xp, me: false }; });
+  const known = {};
+  rows.forEach(function (r) { known[r.username] = true; });
+  Object.keys(Cloud.remoteUsers || {}).forEach(function (uname) {
+    if (known[uname]) return;
+    if (user && uname === user.username) return;
+    const ru = Cloud.remoteUsers[uname];
+    if (!ru || typeof ru.xp !== "number") return;
+    rows.push({ username: uname, avatar: ru.avatar || "\ud83c\udfae", xp: ru.xp, me: false });
+  });
   if (user) rows.push({ username: user.username, avatar: user.avatar, xp: user.xp || 0, me: true });
   rows.sort(function (a, b) { return b.xp - a.xp; });
 
@@ -684,6 +696,7 @@ function stopCurrentGame() {
   gameKeyHandlers.forEach(function (fn) { document.removeEventListener("keydown", fn); });
   gameKeyHandlers = [];
   document.removeEventListener("keydown", keyHandler);
+  Cloud.leaveDuel();
 }
 
 function awardXP(gameId, score, xp) {
@@ -723,6 +736,7 @@ function openGame(id) {
   else if (id === "aim") gameAim();
   else if (id === "runner") gameRunner();
   else if (id === "maze") gameMaze();
+  else if (id === "duel") gameDuel();
 }
 
 function keyHandler(e) {
@@ -1602,6 +1616,282 @@ function setupNav() {
   }, { passive: true });
 }
 
+/* ---------- Game 12: Bike Duel (2 Player) ---------- */
+const DUEL_GOAL = 15;
+function duelShuffleWords() {
+  const pool = RACE_WORDS.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+  }
+  return pool.slice(0, DUEL_GOAL);
+}
+function duelWordFor(i) {
+  return RACE_WORDS[Math.floor(Math.random() * RACE_WORDS.length)];
+}
+
+function gameDuel() {
+  const bn = lang === "bn";
+  stageHTML(
+    '<p class="game-desc">' + (bn ? "বন্ধুর সাথে বাইক ডুয়েল! মোড বেছে নাও:" : "Bike Duel with a friend! Pick a mode:") + '</p>' +
+    '<div class="duel-menu">' +
+      '<button class="btn btn-primary" id="duelLocalBtn">🎮 ' + (bn ? "সেম ডিভাইস (২ প্লেয়ার)" : "Same Device (2 Players)") + '</button>' +
+      '<button class="btn btn-primary" id="duelOnlineBtn">🌐 ' + (bn ? "অনলাইন ডুয়েল (Friend Code)" : "Online Duel (Friend Code)") + '</button>' +
+      '<p class="duel-msg" id="duelMenuMsg"></p>' +
+    '</div>'
+  );
+  const lb = $("#duelLocalBtn"), ob = $("#duelOnlineBtn");
+  if (lb) lb.addEventListener("click", function () { Sound.sfx("click"); duelLocal(); });
+  if (ob) ob.addEventListener("click", function () {
+    Sound.sfx("click");
+    if (!Cloud.enabled) {
+      const msg = $("#duelMenuMsg");
+      if (msg) msg.textContent = bn
+        ? "☁️ অনলাইন মোড চালু করতে Firebase সেটআপ লাগবে — README-CLOUD-SETUP.txt ফাইলে বাংলা গাইড আছে!"
+        : "☁️ Online mode needs Firebase setup — see README-CLOUD-SETUP.txt for the guide!";
+      toast(bn ? "☁️ আগে Firebase সেটআপ করো (গাইড: README-CLOUD-SETUP.txt)" : "☁️ Set up Firebase first (guide: README-CLOUD-SETUP.txt)", "error");
+      return;
+    }
+    duelOnlineMenu();
+  });
+}
+
+function duelLocal() {
+  const bn = lang === "bn";
+  stageHTML(
+    '<p class="game-desc">' + (bn ? "দুই প্লেয়ারের নাম দাও — প্রত্যেককে " + DUEL_GOAL + "টা শব্দ টাইপ করতে হবে!" : "Enter both names — each player must type " + DUEL_GOAL + " words!") + '</p>' +
+    '<div class="duel-setup">' +
+      '<input type="text" class="duel-name-input" id="duelP1Name" maxlength="12" placeholder="Player 1" value="Player 1" />' +
+      '<span class="duel-vs">VS</span>' +
+      '<input type="text" class="duel-name-input" id="duelP2Name" maxlength="12" placeholder="Player 2" value="Player 2" />' +
+    '</div>' +
+    '<button class="btn btn-primary" id="duelStartBtn">⚔️ ' + (bn ? "ডুয়েল শুরু" : "Start Duel") + '</button>'
+  );
+  const startBtn = $("#duelStartBtn");
+  if (!startBtn) return;
+  startBtn.addEventListener("click", function () {
+    const n1 = ($("#duelP1Name").value || "Player 1").trim().slice(0, 12) || "Player 1";
+    const n2 = ($("#duelP2Name").value || "Player 2").trim().slice(0, 12) || "Player 2";
+    duelLocalRun(n1, n2);
+  });
+}
+
+function duelLocalRun(name1, name2) {
+  const bn = lang === "bn";
+  const names = [name1, name2];
+  let counts = [0, 0], turn = 0, over = false, current = "";
+
+  stageHTML(
+    '<div class="duel-arena" id="duelArena">' +
+      '<div class="duel-lane"><span class="duel-lane-label">🏍️ ' + names[0] + '</span><div class="duel-lane-fill active" id="duelFill0"></div><span class="duel-bike" id="duelBike0" style="left:2%">🏍️</span><span class="duel-lane-count" id="duelCount0">0/' + DUEL_GOAL + '</span></div>' +
+      '<div class="duel-lane"><span class="duel-lane-label">🏍️ ' + names[1] + '</span><div class="duel-lane-fill" id="duelFill1"></div><span class="duel-bike" id="duelBike1" style="left:2%">🏍️</span><span class="duel-lane-count" id="duelCount1">0/' + DUEL_GOAL + '</span></div>' +
+    '</div>' +
+    '<div class="duel-turn" id="duelTurn"></div>' +
+    '<div class="race-word" id="duelWord"></div>' +
+    '<input type="text" class="typing-input" id="duelInput" placeholder="type + Enter..." autocomplete="off" autocapitalize="off" spellcheck="false" />' +
+    '<button class="btn btn-primary" id="duelSubmit" style="margin-top:8px">⏎ ' + (bn ? "জমা দাও" : "Submit") + '</button>' +
+    '<p class="duel-msg">' + (bn ? "ভুল শব্দ জমা দিলে বর্তন প্রতিপক্ষের হাতে চলে যাবে!" : "Wrong word = your turn passes to the opponent!") + '</p>'
+  );
+  const input = $("#duelInput"), wordEl = $("#duelWord"), turnEl = $("#duelTurn");
+  if (!input || !wordEl) return;
+
+  function paint() {
+    for (let p = 0; p < 2; p++) {
+      const pct = 2 + (counts[p] / DUEL_GOAL) * 92;
+      const bike = $("#duelBike" + p), fill = $("#duelFill" + p), cnt = $("#duelCount" + p);
+      if (bike) bike.style.left = pct + "%";
+      if (fill) { fill.style.width = (counts[p] / DUEL_GOAL) * 100 + "%"; fill.classList.toggle("active", p === turn); }
+      if (cnt) cnt.textContent = counts[p] + "/" + DUEL_GOAL;
+    }
+    if (turnEl) turnEl.textContent = "👉 " + names[turn] + (bn ? " — তোমার চাল!" : "'s turn!");
+  }
+  function nextWord() {
+    current = duelWordFor(counts[turn]);
+    wordEl.textContent = current;
+    input.value = "";
+    input.focus();
+  }
+  function switchTurn() {
+    turn = 1 - turn;
+    nextWord();
+    paint();
+  }
+  function end(winner) {
+    if (over) return;
+    over = true;
+    input.disabled = true;
+    Sound.sfx("win");
+    const score = counts[winner] * 10 + 200;
+    const xp = Math.max(15, Math.round(score / 4));
+    resultScreen("🏆 " + names[winner] + (bn ? " জিতেছে!" : " WINS!"), "<b>" + names[0] + " " + counts[0] + "</b> — <b>" + counts[1] + " " + names[1] + "</b>", xp, gameDuel);
+    awardXP("duel", score, xp);
+  }
+  function submit() {
+    if (over) return;
+    if (input.value.trim().toLowerCase() === current) {
+      counts[turn]++;
+      Sound.sfx("point");
+      paint();
+      if (counts[turn] >= DUEL_GOAL) { end(turn); return; }
+      nextWord();
+    } else {
+      Sound.sfx("lose");
+      toast((bn ? "ভুল! " : "Wrong! ") + names[turn] + (bn ? " → বর্তন বদল" : " → turn passes"), "error");
+      switchTurn();
+    }
+  }
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+  const sub = $("#duelSubmit");
+  if (sub) sub.addEventListener("click", submit);
+  paint();
+  nextWord();
+}
+
+function duelOnlineMenu() {
+  const bn = lang === "bn";
+  stageHTML(
+    '<p class="game-desc">' + (bn ? "ঘর বানাও আর কোড বন্ধুকে দাও, অথবা বন্ধুর কোড দিয়ে ঢুকে পড়ো!" : "Create a room and share the code, or join a friend's code!") + '</p>' +
+    '<div class="duel-menu">' +
+      '<button class="btn btn-primary" id="duelCreateBtn">🏗️ ' + (bn ? "ঘর বানাও (Create)" : "Create Room") + '</button>' +
+      '<input type="text" class="typing-input" id="duelJoinCode" placeholder="CODE" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" />' +
+      '<button class="btn btn-primary" id="duelJoinBtn">🚪 ' + (bn ? "কোড দিয়ে ঢোকো" : "Join with Code") + '</button>' +
+      '<p class="duel-msg" id="duelOnlineMsg"></p>' +
+    '</div>'
+  );
+  const cBtn = $("#duelCreateBtn"), jBtn = $("#duelJoinBtn");
+  if (cBtn) cBtn.addEventListener("click", function () { Sound.sfx("click"); duelOnlineCreate(); });
+  if (jBtn) jBtn.addEventListener("click", function () {
+    const code = ($("#duelJoinCode").value || "").trim().toUpperCase();
+    if (!/^[A-Z0-9]{4}$/.test(code)) {
+      toast(bn ? "৪ অক্ষরের কোড দাও (যেমন: K7X2)" : "Enter the 4-character code (e.g. K7X2)", "error");
+      return;
+    }
+    Sound.sfx("click");
+    duelOnlineJoin(code);
+  });
+}
+
+function duelOnlineCreate() {
+  const bn = lang === "bn";
+  const user = currentUser();
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  const words = duelShuffleWords();
+  const name = user ? user.username : "Player 1";
+  const msg = $("#duelOnlineMsg");
+  if (msg) msg.textContent = bn ? "ঘর বানানো হচ্ছে..." : "Creating room...";
+
+  Cloud.createDuel(code, words, name, function (err) {
+    if (err) { toast("☁️ " + err, "error"); gameDuel(); return; }
+    stageHTML(
+      '<p class="game-desc">' + (bn ? "এই কোডটা বন্ধুকে দাও — সে ঢুকলেই রেস শুরু!" : "Share this code with your friend — the race starts when they join!") + '</p>' +
+      '<div class="duel-room-code" id="duelCodeBig">' + code + '</div>' +
+      '<div class="duel-msg">⏳ ' + (bn ? "বন্ধুর অপেক্ষায়..." : "Waiting for your friend...") + '</div>' +
+      '<button class="btn btn-ghost" id="duelCancelBtn">✖ ' + (bn ? "বাতিল" : "Cancel") + '</button>'
+    );
+    const cancel = $("#duelCancelBtn");
+    if (cancel) cancel.addEventListener("click", function () { Cloud.leaveDuel(); gameDuel(); });
+    duelOnlineWatch(code, "p1", name, words);
+  });
+}
+
+function duelOnlineJoin(code) {
+  const bn = lang === "bn";
+  const user = currentUser();
+  const name = user ? user.username : "Player 2";
+  const msg = $("#duelOnlineMsg");
+  if (msg) msg.textContent = bn ? "ঘরে ঢোকার চেষ্টা চলছে..." : "Joining room...";
+  Cloud.joinDuel(code, name, function (err, words) {
+    if (err) { toast("☁️ " + err, "error"); gameDuel(); return; }
+    duelOnlineWatch(code, "p2", name, words || duelShuffleWords());
+  });
+}
+
+function duelOnlineWatch(code, mySlot, myName, words) {
+  const bn = lang === "bn";
+  let over = false, started = false, current = "", wordIdx = 0;
+  const me = { name: myName, i: 0 }, opp = { name: "...", i: 0 };
+  const oppSlot = mySlot === "p1" ? "p2" : "p1";
+
+  function arena(opName) {
+    stageHTML(
+      '<p class="game-desc">' + (bn ? "শব্দ টাইপ করো — প্রথম " + DUEL_GOAL + "টা শেষ করাই জয়!" : "Type the words — first to " + DUEL_GOAL + " wins!") + '</p>' +
+      '<div class="duel-room-code">' + code + '</div>' +
+      '<div class="duel-arena">' +
+        '<div class="duel-lane"><span class="duel-lane-label">🏍️ ' + myName + ' (' + (bn ? "তুমি" : "you") + ')</span><div class="duel-lane-fill active" id="duelFillMe"></div><span class="duel-bike" id="duelBikeMe" style="left:2%">🏍️</span><span class="duel-lane-count" id="duelCountMe">0/' + DUEL_GOAL + '</span></div>' +
+        '<div class="duel-lane"><span class="duel-lane-label">🏍️ ' + opName + '</span><div class="duel-lane-fill" id="duelFillOp"></div><span class="duel-bike" id="duelBikeOp" style="left:2%">🏍️</span><span class="duel-lane-count" id="duelCountOp">0/' + DUEL_GOAL + '</span></div>' +
+      '</div>' +
+      '<div class="race-word" id="duelWord"></div>' +
+      '<input type="text" class="typing-input" id="duelInput" placeholder="type here..." autocomplete="off" autocapitalize="off" spellcheck="false" />'
+    );
+  }
+
+  function paint() {
+    const bm = $("#duelBikeMe"), bo = $("#duelBikeOp");
+    const fm = $("#duelFillMe"), fo = $("#duelFillOp");
+    const cm = $("#duelCountMe"), co = $("#duelCountOp");
+    const mp = 2 + (me.i / DUEL_GOAL) * 92, op = 2 + (opp.i / DUEL_GOAL) * 92;
+    if (bm) bm.style.left = mp + "%";
+    if (bo) bo.style.left = op + "%";
+    if (fm) fm.style.width = (me.i / DUEL_GOAL) * 100 + "%";
+    if (fo) fo.style.width = (opp.i / DUEL_GOAL) * 100 + "%";
+    if (cm) cm.textContent = me.i + "/" + DUEL_GOAL;
+    if (co) co.textContent = opp.i + "/" + DUEL_GOAL;
+  }
+  function end(won) {
+    if (over) return;
+    over = true;
+    const inp = $("#duelInput");
+    if (inp) inp.disabled = true;
+    Sound.sfx(won ? "win" : "lose");
+    const score = me.i * 10 + (won ? 200 : 50);
+    const xp = won ? 150 : 30;
+    resultScreen(won ? "🏆 " + (bn ? "তুমি জিতেছ!" : "VICTORY!") : "😵 " + (bn ? "হেরে গেছ!" : "DEFEAT!"), (bn ? "টাইপ করেছ " : "Typed <b>") + "<b>" + me.i + "</b>" + (bn ? "টা শব্দ" : "</b> words"), xp, duelOnlineMenu);
+    awardXP("duel", score, xp);
+  }
+
+  Cloud.watchDuel(code, function (state) {
+    if (!state || over) return;
+    const opData = state[oppSlot] || {};
+    if (opData.name) { opp.name = opData.name; opp.i = opData.i || 0; }
+    const myData = state[mySlot] || {};
+    if (typeof myData.i === "number" && myData.i > me.i) me.i = myData.i;
+
+    if (state.status === "racing" && !started) {
+      started = true;
+      arena(opp.name || "Rival");
+      const input = $("#duelInput"), wordEl = $("#duelWord");
+      if (!input || !wordEl) return;
+      function nextWord() {
+        current = words[wordIdx % words.length];
+        wordEl.textContent = current;
+        input.value = "";
+        input.focus();
+      }
+      input.addEventListener("input", function () {
+        if (over) return;
+        if (input.value.trim().toLowerCase() === current) {
+          me.i++;
+          wordIdx++;
+          Sound.sfx("point");
+          Cloud.setDuelProgress(code, mySlot, me.i);
+          paint();
+          if (me.i >= DUEL_GOAL) { Cloud.setDuelWinner(code, mySlot); end(true); return; }
+          nextWord();
+        }
+      });
+      nextWord();
+    }
+    if (started) paint();
+    if (state.status === "done" && state.winner) end(state.winner === mySlot);
+    if (state.status === "waiting" && mySlot === "p2" && !started) {
+      const msgEl = $("#duelOnlineMsg");
+      if (msgEl) msgEl.textContent = bn ? "ঘরে ঢোকা হয়েছে — হোস্টের শুরু করার অপেক্ষায়..." : "Joined — waiting for host to start...";
+    }
+  });
+}
+
 /* ---------------- Rename / avatar (logged-in) ---------------- */
 function setupProfileActions() {
   const avatarBtn = $("#avatarBtn");
@@ -1638,6 +1928,8 @@ function setupProfileActions() {
       delete users[user.username];
       saveUsers(users);
       LS.set(KEYS.SESSION, clean);
+      Cloud.remove(user.username);
+      Cloud.save(getUsers()[clean]);
       updateAuthUI();
       renderProfile();
       renderLeaderboard();
@@ -1705,6 +1997,194 @@ function setupCopyProtection() {
     if ((e.ctrlKey || e.metaKey) && key === "p") { e.preventDefault(); warn(); }
   });
 }
+
+/* ---------------- Cloud (Firebase-ready, falls back to local) ---------------- */
+const Cloud = {
+  enabled: false,
+  db: null,
+  remoteUsers: {},
+  saveTimer: null,
+  duelRef: null,
+  duelCreatedBy: false,
+  duelWaiting: false,
+
+  detect() {
+    const cfg = window.LMAO_FIREBASE_CONFIG;
+    if (!cfg || !cfg.apiKey || !cfg.databaseURL) return false;
+    if (String(cfg.apiKey).indexOf("PASTE") !== -1) return false;
+    return true;
+  },
+
+  init() {
+    this.renderStatus();
+    if (!this.detect()) return;
+    const self = this;
+    const load = function (src, ok) {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = ok;
+      s.onerror = function () { self.renderStatus(); };
+      document.head.appendChild(s);
+    };
+    load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js", function () {
+      load("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js", function () {
+        load("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js", function () {
+          self.boot();
+        });
+      });
+    });
+  },
+
+  boot() {
+    const self = this;
+    try {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(window.LMAO_FIREBASE_CONFIG);
+      this.db = firebase.database();
+      if (firebase.auth) {
+        firebase.auth().signInAnonymously().catch(function () {});
+      }
+      this.enabled = true;
+      this.db.ref("users").on("value", function (snap) {
+        self.remoteUsers = snap.val() || {};
+        self.syncPull();
+        renderLeaderboard();
+      }, function () {});
+      this.renderStatus();
+      this.save(currentUser());
+    } catch (e) {
+      this.enabled = false;
+      this.renderStatus();
+    }
+  },
+
+  syncPull() {
+    const me = currentUser();
+    if (!me) return;
+    const remote = this.remoteUsers[me.username];
+    if (!remote || typeof remote.xp !== "number") return;
+    if ((remote.xp || 0) <= (me.xp || 0)) return;
+    const mergedBest = Object.assign({}, me.best || {}, remote.best || {});
+    Object.keys(mergedBest).forEach(function (k) {
+      const lb = (me.best || {})[k] || 0, rb = (remote.best || {})[k] || 0;
+      mergedBest[k] = Math.max(lb, rb);
+    });
+    updateUser({
+      xp: remote.xp,
+      best: mergedBest,
+      gamesPlayed: Math.max(me.gamesPlayed || 0, remote.gamesPlayed || 0),
+      streak: Math.max(me.streak || 0, remote.streak || 0)
+    });
+    renderProfile();
+    renderGames();
+  },
+
+  save(user) {
+    if (!this.enabled || !this.db || !user) return;
+    const self = this;
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(function () {
+      if (!self.db || !self.enabled) return;
+      try {
+        self.db.ref("users/" + user.username).set({
+          username: user.username,
+          avatar: user.avatar || "🎮",
+          xp: user.xp || 0,
+          best: user.best || {},
+          gamesPlayed: user.gamesPlayed || 0,
+          streak: user.streak || 0,
+          at: Date.now()
+        });
+      } catch (e) { /* offline — local save already done */ }
+    }, 800);
+  },
+
+  remove(username) {
+    if (!this.enabled || !this.db || !username) return;
+    try { this.db.ref("users/" + username).remove(); } catch (e) { /* ignore */ }
+  },
+
+  renderStatus() {
+    const el = $("#cloudStatus");
+    if (!el) return;
+    const bn = lang === "bn";
+    if (this.enabled) {
+      el.textContent = "☁️ " + (bn ? "ক্লাউড কানেক্টেড" : "Cloud connected");
+      el.classList.add("connected");
+    } else {
+      el.textContent = "☁️ " + (bn ? "লোকাল মোড (Firebase সেটআপ করলে ক্লাউড সেভ চালু হবে)" : "Local mode (add Firebase to enable cloud save)");
+      el.classList.remove("connected");
+    }
+  },
+
+  createDuel(code, words, name, cb) {
+    if (!this.enabled || !this.db) { cb("Cloud not connected"); return; }
+    const self = this;
+    try {
+      this.duelRef = this.db.ref("duels/" + code);
+      this.duelCreatedBy = true;
+      this.duelWaiting = true;
+      this.duelRef.onDisconnect().remove();
+      this.duelRef.set({
+        words: words,
+        status: "waiting",
+        winner: null,
+        p1: { name: name, i: 0 },
+        p2: null
+      }).then(function () { cb(null); }).catch(function () { cb("Could not create room"); });
+    } catch (e) { cb("Cloud error"); }
+  },
+
+  joinDuel(code, name, cb) {
+    if (!this.enabled || !this.db) { cb("Cloud not connected"); return; }
+    const self = this;
+    const ref = this.db.ref("duels/" + code);
+    ref.transaction(function (room) {
+      if (!room) return room;
+      if (!room.p2) room.p2 = { name: name, i: 0 };
+      return room;
+    }, function (err, committed, snap) {
+      if (err || !committed || !snap.exists()) { cb(err ? "Cloud error" : "Room not found"); return; }
+      const room = snap.val() || {};
+      if (room.status !== "waiting") { cb("Race already started"); return; }
+      self.duelRef = ref;
+      self.duelCreatedBy = false;
+      self.duelWaiting = false;
+      try { ref.child("status").set("racing"); } catch (e) { /* ignore */ }
+      cb(null, room.words || duelShuffleWords());
+    });
+  },
+
+  watchDuel(code, onUpdate) {
+    if (!this.duelRef) return;
+    const self = this;
+    this.duelRef.on("value", function (snap) {
+      onUpdate(snap.val());
+    }, function () {});
+  },
+
+  setDuelProgress(code, slot, i) {
+    if (!this.duelRef) return;
+    try { this.duelRef.child(slot + "/i").set(i); } catch (e) { /* ignore */ }
+  },
+
+  setDuelWinner(code, slot) {
+    if (!this.duelRef) return;
+    try {
+      this.duelRef.update({ status: "done", winner: slot });
+    } catch (e) { /* ignore */ }
+  },
+
+  leaveDuel() {
+    if (!this.duelRef) return;
+    try {
+      if (this.duelCreatedBy && this.duelWaiting) this.duelRef.remove();
+      this.duelRef.off();
+    } catch (e) { /* ignore */ }
+    this.duelRef = null;
+    this.duelCreatedBy = false;
+    this.duelWaiting = false;
+  }
+};
 
 /* ---------------- Init ---------------- */
 function init() {
@@ -1848,6 +2328,8 @@ function init() {
   updateAuthUI();
   applyLang();
   setInterval(tickRewardTimer, 30000);
+  Cloud.init();
+  Cloud.renderStatus();
 
   document.addEventListener("click", function (e) {
     const sfxEl = e.target.closest("[data-sfx]");

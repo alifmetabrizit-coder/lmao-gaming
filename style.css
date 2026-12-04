@@ -691,6 +691,62 @@ body.light .modal-overlay { background: rgba(40, 30, 70, 0.45); }
 }
 .maze-hint { color: var(--muted); font-size: 0.8rem; }
 
+/* ---------- Game 12: Bike Duel (2 Player) ---------- */
+.duel-setup {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  margin: 18px 0; padding: 16px; border: 1px solid var(--border);
+  border-radius: 14px; background: rgba(168,85,247,0.06);
+}
+.duel-name-input {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); padding: 10px 12px; font-size: 0.95rem;
+  width: 150px; text-align: center; outline: none; user-select: text;
+}
+.duel-name-input:focus { border-color: var(--neon); box-shadow: 0 0 12px rgba(168,85,247,0.4); }
+.duel-vs { color: var(--neon); font-weight: 700; letter-spacing: 2px; }
+.duel-arena { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+.duel-lane {
+  position: relative; height: 44px; border-radius: 12px; overflow: hidden;
+  background: #0d0b18; border: 1px solid var(--border);
+}
+.duel-lane-label {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 0.75rem; color: var(--muted); z-index: 2; max-width: 45%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.duel-lane-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+  background: linear-gradient(90deg, rgba(168,85,247,0.35), rgba(168,85,247,0.12));
+  transition: width 0.25s ease;
+}
+.duel-lane-fill.active { background: linear-gradient(90deg, rgba(168,85,247,0.55), rgba(168,85,247,0.2)); }
+.duel-bike {
+  position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 1.3rem;
+  transition: left 0.25s ease; z-index: 3; filter: drop-shadow(0 0 6px rgba(168,85,247,0.8));
+}
+.duel-lane-count {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 0.8rem; color: var(--text); z-index: 2;
+}
+.duel-turn {
+  text-align: center; font-weight: 700; color: var(--neon);
+  text-shadow: 0 0 12px rgba(168,85,247,0.6); margin: 8px 0; min-height: 1.4em;
+}
+.duel-room-code {
+  font-size: 2rem; font-weight: 800; letter-spacing: 8px; color: var(--neon);
+  text-shadow: 0 0 18px rgba(168,85,247,0.8); text-align: center; margin: 10px 0;
+}
+.duel-menu { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.duel-menu .typing-input { text-align: center; letter-spacing: 6px; text-transform: uppercase; }
+.duel-msg { text-align: center; color: var(--muted); font-size: 0.85rem; min-height: 1.4em; }
+
+/* ---------- Cloud save status ---------- */
+.cloud-status {
+  margin-top: 10px; font-size: 0.75rem; color: var(--muted);
+  text-align: center; letter-spacing: 0.3px;
+}
+.cloud-status.connected { color: #4ade80; text-shadow: 0 0 10px rgba(74,222,128,0.5); }
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
