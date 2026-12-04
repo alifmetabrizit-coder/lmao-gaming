@@ -25,9 +25,15 @@ const GAMES = [
   { id: "reaction", title: "Neon Reaction Test", category: "reflex", emoji: "⚡", tag: "New", desc: "Wait for green... then SMASH. Faster reaction = bigger XP." },
   { id: "memory", title: "Memory Match", category: "puzzle", emoji: "🧠", tag: "New", desc: "Flip cards and find all 8 emoji pairs in the fewest moves." },
   { id: "guess", title: "Number Hack", category: "puzzle", emoji: "🔢", tag: "New", desc: "Crack the secret code between 1 and 100 in 7 tries." },
-  { id: "whack", title: "Neon Whack", category: "arcade", emoji: "👾", tag: "New", desc: "Glitchy bugs pop out of the grid — smash them before they vanish!" }
+  { id: "whack", title: "Neon Whack", category: "arcade", emoji: "👾", tag: "New", desc: "Glitchy bugs pop out of the grid — smash them before they vanish!" },
+  { id: "snake", title: "Neon Snake", category: "arcade", emoji: "🐍", tag: "New", desc: "The timeless classic — eat glowing orbs, grow long, don't crash! Arrow keys or tap pad on mobile." },
+  { id: "race", title: "Typing Bike Race", category: "typing", emoji: "🏍️", tag: "Typing", desc: "Type the words to pedal your bike! Beat the rival rider to the finish line in 30 seconds." },
+  { id: "blaster", title: "Type Blaster", category: "typing", emoji: "🚀", tag: "Typing", desc: "Words fall from the sky — type them before they land. 3 lives. How long can you survive?" }
 ];
-const CATEGORIES = { arcade: "Arcade", reflex: "Reflex", puzzle: "Puzzle" };
+const CATEGORIES = { arcade: "Arcade", reflex: "Reflex", puzzle: "Puzzle", typing: "Typing" };
+
+const RACE_WORDS = ["turbo", "nitro", "speed", "wheel", "engine", "helmet", "rider", "racing", "throttle", "gears", "burn", "zoom", "dash", "chrome", "neon", "blaze", "drift", "boost", "pedal", "finish", "trophy", "circuit", "momentum", "velocity", "adrenaline"];
+const BLASTER_WORDS = ["comet", "laser", "orbit", "planet", "rocket", "cosmic", "meteor", "galaxy", "photon", "quasar", "nebula", "plasma", "star", "void", "lunar", "solar", "astro", "pulsar", "eclipse", "gravity", "satellite", "asteroid", "cosmos", "fusion", "quantum"];
 
 /* ---------------- Sound engine (WebAudio, no files needed) ---------------- */
 const Sound = {
@@ -473,10 +479,14 @@ function renderGames() {
 
 /* ---------------- Game modal plumbing ---------------- */
 let gameTimers = [];
+let gameKeyHandlers = [];
 function addTimer(t) { gameTimers.push(t); }
+function addKeyHandler(fn) { gameKeyHandlers.push(fn); document.addEventListener("keydown", fn); }
 function stopCurrentGame() {
   gameTimers.forEach(function (t) { clearInterval(t); clearTimeout(t); });
   gameTimers = [];
+  gameKeyHandlers.forEach(function (fn) { document.removeEventListener("keydown", fn); });
+  gameKeyHandlers = [];
   document.removeEventListener("keydown", keyHandler);
 }
 
@@ -509,6 +519,9 @@ function openGame(id) {
   else if (id === "memory") gameMemory();
   else if (id === "guess") gameGuess();
   else if (id === "whack") gameWhack();
+  else if (id === "snake") gameSnake();
+  else if (id === "race") gameRace();
+  else if (id === "blaster") gameBlaster();
 }
 
 function keyHandler(e) {
@@ -777,6 +790,301 @@ function gameWhack() {
     }
   }, 1000);
   addTimer(iv);
+}
+
+/* ---------- Game 6: Neon Snake ---------- */
+function gameSnake() {
+  stageHTML(
+    '<p class="game-desc">Arrow keys / WASD or the pad below — eat the ⚡ orbs, don\'t hit the walls or yourself!</p>' +
+    '<div class="game-hud"><span>Score: <b id="sScore">0</b></span></div>' +
+    '<canvas id="snakeCanvas" width="320" height="320" class="snake-canvas"></canvas>' +
+    '<div class="snake-pad">' +
+      '<button class="snake-key" data-dir="up">▲</button>' +
+      '<div>' +
+        '<button class="snake-key" data-dir="left">◀</button>' +
+        '<button class="snake-key" data-dir="down">▼</button>' +
+        '<button class="snake-key" data-dir="right">▶</button>' +
+      '</div>' +
+    '</div>'
+  );
+  const canvas = $("#snakeCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext ? canvas.getContext("2d") : null;
+  const CELL = 16, COLS = 20, ROWS = 20;
+  let snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+  let dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
+  let score = 0, dead = false, started = false, speed = 130;
+
+  function spawnFood() {
+    let f;
+    do {
+      f = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS) };
+    } while (snake.some(function (s) { return s.x === f.x && s.y === f.y; }));
+    return f;
+  }
+  let food = spawnFood();
+
+  function setDir(d) {
+    if (dead) return;
+    const map = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+    const nd = map[d];
+    if (!nd) return;
+    if (nd.x === -dir.x && nd.y === -dir.y) return;
+    nextDir = nd;
+    if (!started) start();
+  }
+
+  function draw() {
+    if (!ctx) return;
+    ctx.fillStyle = "#0d0b18";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(168, 85, 247, 0.08)";
+    for (let gx = 0; gx < COLS; gx++) {
+      for (let gy = 0; gy < ROWS; gy++) {
+        ctx.fillRect(gx * CELL, gy * CELL, 1, 1);
+      }
+    }
+    ctx.shadowColor = "#34d399";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#34d399";
+    ctx.fillRect(food.x * CELL + 3, food.y * CELL + 3, CELL - 6, CELL - 6);
+    ctx.shadowColor = "#a855f7";
+    snake.forEach(function (seg, i) {
+      ctx.fillStyle = i === 0 ? "#c084fc" : "#a855f7";
+      ctx.shadowBlur = i === 0 ? 16 : 8;
+      ctx.fillRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2);
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  function gameOver() {
+    dead = true;
+    if (loop) clearInterval(loop);
+    Sound.sfx("lose");
+    const xp = Math.max(10, score * 8 + 10);
+    resultScreen("GAME OVER 🐍", "Final length score: <b>" + score + "</b>", xp, gameSnake);
+    awardXP("snake", score, xp);
+  }
+
+  function step() {
+    if (dead) return;
+    dir = nextDir;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS ||
+        snake.some(function (s) { return s.x === head.x && s.y === head.y; })) {
+      gameOver();
+      return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score++;
+      const s = $("#sScore");
+      if (s) s.textContent = score;
+      food = spawnFood();
+      Sound.sfx("point");
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  let loop = null;
+  function start() {
+    started = true;
+    loop = setInterval(step, speed);
+    addTimer(loop);
+  }
+
+  const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+  addKeyHandler(function (e) {
+    const overlay = $("#gameModal");
+    if (!overlay || overlay.classList.contains("hidden")) return;
+    if (KEYS[e.key]) {
+      e.preventDefault();
+      setDir(KEYS[e.key]);
+    }
+  });
+
+  $$(".snake-key").forEach(function (btn) {
+    btn.addEventListener("click", function () { setDir(btn.dataset.dir); Sound.sfx("click"); });
+  });
+
+  draw();
+}
+
+/* ---------- Game 7: Typing Bike Race ---------- */
+function gameRace() {
+  let timeLeft = 30, you = 0, ai = 0, words = 0, over = false, mainIv = null, aiIv = null;
+  stageHTML(
+    '<p class="game-desc">Type each word and it auto-confirms — every word pedals you forward. Beat the rival 🤖 in 30s!</p>' +
+    '<div class="game-hud"><span>Time: <b id="rTime">30</b>s</span><span>Words: <b id="rWords">0</b></span></div>' +
+    '<div class="race-track">' +
+      '<div class="race-lane"><span class="race-lane-label">YOU 🏍️</span><span class="race-bike" id="raceYou" style="left:0%">🏍️</span><span class="race-finish">🏁</span></div>' +
+      '<div class="race-lane"><span class="race-lane-label">RIVAL 🤖</span><span class="race-bike rival" id="raceAi" style="left:0%">🤖</span><span class="race-finish">🏁</span></div>' +
+    '</div>' +
+    '<div class="race-word" id="raceWord"></div>' +
+    '<input type="text" class="typing-input" id="raceInput" placeholder="type here..." autocomplete="off" autocapitalize="off" spellcheck="false" />'
+  );
+  const input = $("#raceInput"), wordEl = $("#raceWord");
+  if (!input || !wordEl) return;
+  let current = "";
+
+  function nextWord() {
+    current = RACE_WORDS[Math.floor(Math.random() * RACE_WORDS.length)];
+    wordEl.textContent = current;
+    input.value = "";
+  }
+
+  function updateBikes() {
+    const yb = $("#raceYou"), ab = $("#raceAi");
+    if (yb) yb.style.left = Math.min(94, you) + "%";
+    if (ab) ab.style.left = Math.min(94, ai) + "%";
+  }
+
+  function end() {
+    if (over) return;
+    over = true;
+    if (mainIv) clearInterval(mainIv);
+    if (aiIv) clearInterval(aiIv);
+    input.disabled = true;
+    const won = you > ai;
+    Sound.sfx(won ? "win" : "lose");
+    const score = words * 10 + (won ? 200 : 0);
+    const xp = Math.max(10, Math.round(score / 3));
+    resultScreen(won ? "YOU WIN! 🏆" : "RIVAL WINS 🤖", "Typed <b>" + words + "</b> words — " + (won ? "champion rider!" : "so close!"), xp, gameRace);
+    awardXP("race", score, xp);
+  }
+
+  input.addEventListener("input", function () {
+    if (over) return;
+    if (input.value.trim().toLowerCase() === current) {
+      words++;
+      const w = $("#rWords");
+      if (w) w.textContent = words;
+      you += 4.5;
+      updateBikes();
+      Sound.sfx("point");
+      if (you >= 100) { end(); return; }
+      nextWord();
+    }
+  });
+
+  nextWord();
+  input.focus();
+
+  aiIv = setInterval(function () {
+    if (over) return;
+    ai += 2.2 + Math.random() * 1.4;
+    updateBikes();
+    if (ai >= 100) end();
+  }, 1000);
+  addTimer(aiIv);
+
+  mainIv = setInterval(function () {
+    if (over) return;
+    timeLeft--;
+    const t = $("#rTime");
+    if (t) t.textContent = timeLeft;
+    if (timeLeft <= 0) end();
+  }, 1000);
+  addTimer(mainIv);
+}
+
+/* ---------- Game 8: Type Blaster ---------- */
+function gameBlaster() {
+  let lives = 3, score = 0, timeLeft = 45, over = false, fallSpeed = 0.45, words = [];
+  let spawnIv = null, moveIv = null, mainIv = null;
+  stageHTML(
+    '<p class="game-desc">Type the falling words before they hit the ground. 3 lives — miss 3 and it\'s over!</p>' +
+    '<div class="game-hud"><span>Time: <b id="bTime">45</b>s</span><span>Lives: <b id="bLives">❤️❤️❤️</b></span><span>Score: <b id="bScore">0</b></span></div>' +
+    '<div class="blaster-field" id="blasterField"><div class="blaster-ground"></div></div>' +
+    '<input type="text" class="typing-input" id="blInput" placeholder="type the words..." autocomplete="off" autocapitalize="off" spellcheck="false" />'
+  );
+  const field = $("#blasterField"), input = $("#blInput");
+  if (!field || !input) return;
+
+  function end() {
+    if (over) return;
+    over = true;
+    if (spawnIv) clearInterval(spawnIv);
+    if (moveIv) clearInterval(moveIv);
+    if (mainIv) clearInterval(mainIv);
+    input.disabled = true;
+    Sound.sfx(score > 15 ? "win" : "lose");
+    const xp = Math.max(10, score);
+    resultScreen("BLASTER DOWN 💥", "You destroyed <b>" + (score / 10) + "</b> words — score " + score, xp, gameBlaster);
+    awardXP("blaster", score, xp);
+  }
+
+  function spawn() {
+    if (over) return;
+    const text = BLASTER_WORDS[Math.floor(Math.random() * BLASTER_WORDS.length)];
+    const el = document.createElement("span");
+    el.className = "blaster-word";
+    el.textContent = text;
+    el.style.left = (5 + Math.random() * 70) + "%";
+    el.style.top = "0%";
+    field.appendChild(el);
+    words.push({ el: el, text: text, y: 0 });
+  }
+
+  function loseLife(w) {
+    lives--;
+    w.el.remove();
+    words = words.filter(function (x) { return x !== w; });
+    const l = $("#bLives");
+    if (l) l.textContent = lives > 0 ? new Array(lives + 1).join("❤️") : "💔";
+    Sound.sfx("lose");
+    field.classList.add("shake");
+    setTimeout(function () { field.classList.remove("shake"); }, 300);
+    if (lives <= 0) end();
+  }
+
+  spawnIv = setInterval(function () {
+    spawn();
+    fallSpeed += 0.02;
+  }, 2200);
+  addTimer(spawnIv);
+
+  moveIv = setInterval(function () {
+    if (over) return;
+    words.forEach(function (w) {
+      w.y += fallSpeed;
+      w.el.style.top = w.y + "%";
+      if (w.y >= 84) loseLife(w);
+    });
+  }, 60);
+  addTimer(moveIv);
+
+  mainIv = setInterval(function () {
+    if (over) return;
+    timeLeft--;
+    const t = $("#bTime");
+    if (t) t.textContent = timeLeft;
+    if (timeLeft <= 0) end();
+  }, 1000);
+  addTimer(mainIv);
+
+  input.addEventListener("input", function () {
+    if (over) return;
+    const val = input.value.trim().toLowerCase();
+    if (!val) return;
+    const hit = words.find(function (w) { return w.text === val; });
+    if (hit) {
+      score += 10;
+      const s = $("#bScore");
+      if (s) s.textContent = score;
+      hit.el.classList.add("hit");
+      const el = hit.el;
+      setTimeout(function () { el.remove(); }, 200);
+      words = words.filter(function (x) { return x !== hit; });
+      input.value = "";
+      Sound.sfx("point");
+    }
+  });
+
+  spawn();
+  input.focus();
 }
 
 /* ---------------- Navigation ---------------- */

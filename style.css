@@ -519,6 +519,74 @@ body {
   .hero-cta .btn { width: 100%; }
 }
 
+/* ---------- Game 6: Neon Snake ---------- */
+.snake-canvas {
+  border: 2px solid var(--neon); border-radius: 12px;
+  background: #0d0b18; box-shadow: var(--glow); max-width: 100%; height: auto;
+}
+.snake-pad { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.snake-pad > div { display: flex; gap: 8px; }
+.snake-key {
+  width: 56px; height: 44px; border-radius: 10px;
+  background: var(--card-2); border: 1px solid var(--border);
+  color: var(--neon-2); font-size: 1.1rem; cursor: pointer; font-family: inherit;
+  transition: all 0.15s;
+}
+.snake-key:active { background: var(--neon); color: #fff; box-shadow: var(--glow); }
+
+/* ---------- Game 7: Typing Bike Race ---------- */
+.race-track { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 14px; }
+.race-lane {
+  position: relative; height: 46px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+}
+.race-lane-label {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; color: var(--muted);
+}
+.race-bike {
+  position: absolute; top: 50%; transform: translateY(-50%); left: 0;
+  font-size: 1.5rem; transition: left 0.3s ease;
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.9)); z-index: 1;
+}
+.race-bike.rival { filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.8)); }
+.race-finish {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  font-size: 1rem; font-weight: 800;
+}
+.race-word {
+  font-size: 1.7rem; font-weight: 800; letter-spacing: 3px;
+  color: var(--neon-2); text-shadow: var(--glow); min-height: 40px;
+}
+
+/* ---------- Game 8: Type Blaster ---------- */
+.blaster-field {
+  position: relative; width: 100%; max-width: 430px; height: 230px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden;
+}
+.blaster-ground {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 16%;
+  background: linear-gradient(180deg, transparent, rgba(244, 63, 94, 0.25));
+  border-top: 1px dashed rgba(244, 63, 94, 0.5);
+}
+.blaster-word {
+  position: absolute; padding: 4px 12px; border-radius: 8px;
+  background: rgba(168, 85, 247, 0.15); border: 1px solid var(--neon);
+  color: var(--neon-2); font-weight: 700; font-size: 0.95rem;
+  transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+}
+.blaster-word.hit { opacity: 0; transform: scale(1.6); color: var(--success); border-color: var(--success); }
+.typing-input {
+  width: 100%; max-width: 300px; padding: 12px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); font-size: 1.05rem; outline: none; text-align: center; font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.typing-input:focus { border-color: var(--neon); box-shadow: var(--glow); }
+.blaster-field.shake { animation: shake 0.3s; }
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
