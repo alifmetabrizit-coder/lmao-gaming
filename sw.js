@@ -1,4 +1,4 @@
-const CACHE = "lmao-gaming-v2";
+const CACHE = "lmao-gaming-v3";
 const ASSETS = [
   "./",
   "./index.html",
