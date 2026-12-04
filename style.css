@@ -587,6 +587,16 @@ body {
 .typing-input:focus { border-color: var(--neon); box-shadow: var(--glow); }
 .blaster-field.shake { animation: shake 0.3s; }
 
+/* ---------- Copy protection (deterrent) ---------- */
+body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea { -webkit-user-select: text; user-select: text; }
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

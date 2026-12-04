@@ -1184,6 +1184,45 @@ function setupContact() {
   });
 }
 
+/* ---------------- Copy protection ---------------- */
+function setupCopyProtection() {
+  function warn() { toast("🔒 Copying is disabled on LMAO GAMING!", "error"); Sound.sfx("lose"); }
+
+  document.addEventListener("contextmenu", function (e) {
+    if (e.target.closest && e.target.closest("#userChip")) return;
+    e.preventDefault();
+    warn();
+  });
+
+  document.addEventListener("copy", function (e) {
+    e.preventDefault();
+    warn();
+  });
+
+  document.addEventListener("cut", function (e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    e.preventDefault();
+    warn();
+  });
+
+  document.addEventListener("selectstart", function (e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    e.preventDefault();
+  });
+
+  document.addEventListener("dragstart", function (e) {
+    if (e.target.tagName === "IMG") { e.preventDefault(); warn(); }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    const key = (e.key || "").toLowerCase();
+    if (e.key === "F12") { e.preventDefault(); warn(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (key === "u" || key === "s")) { e.preventDefault(); warn(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && (key === "i" || key === "j" || key === "c")) { e.preventDefault(); warn(); return; }
+    if ((e.ctrlKey || e.metaKey) && key === "p") { e.preventDefault(); warn(); }
+  });
+}
+
 /* ---------------- Init ---------------- */
 function init() {
   Sound.enabled = LS.get("lmao_sound", true);
@@ -1191,6 +1230,7 @@ function init() {
   setupNav();
   setupProfileActions();
   setupContact();
+  setupCopyProtection();
 
   const soundBtn = $("#soundToggle");
   function syncSoundBtn() {
