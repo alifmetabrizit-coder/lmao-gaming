@@ -21,12 +21,12 @@ const XP_PER_LEVEL = 500;
 
 /* ---------------- Game catalog ---------------- */
 const GAMES = [
-  { id: "click", title: "Mini Click Challenge", category: "arcade", emoji: "🖱️", tag: "Classic", desc: "The OG challenge — click the orb as many times as you can in 10 seconds." },
+  { id: "click", title: "Mini Click Challenge", category: "arcade", emoji: "🖱️", tag: "Classic", hidden: true, desc: "The OG challenge — click the orb as many times as you can in 10 seconds." },
   { id: "reaction", title: "Neon Reaction Test", category: "reflex", emoji: "⚡", tag: "New", desc: "Wait for green... then SMASH. Faster reaction = bigger XP." },
   { id: "memory", title: "Memory Match", category: "puzzle", emoji: "🧠", tag: "New", desc: "Flip cards and find all 8 emoji pairs in the fewest moves." },
   { id: "guess", title: "Number Hack", category: "puzzle", emoji: "🔢", tag: "New", desc: "Crack the secret code between 1 and 100 in 7 tries." },
-  { id: "whack", title: "Neon Whack", category: "arcade", emoji: "👾", tag: "New", desc: "Glitchy bugs pop out of the grid — smash them before they vanish!" },
-  { id: "snake", title: "Neon Snake", category: "arcade", emoji: "🐍", tag: "New", desc: "The timeless classic — eat glowing orbs, grow long, don't crash! Arrow keys or tap pad on mobile." },
+  { id: "whack", title: "Neon Whack", category: "arcade", emoji: "👾", tag: "New", hidden: true, desc: "Glitchy bugs pop out of the grid — smash them before they vanish!" },
+  { id: "snake", title: "Neon Snake", category: "arcade", emoji: "🐍", tag: "New", hidden: true, desc: "The timeless classic — eat glowing orbs, grow long, don't crash! Arrow keys or tap pad on mobile." },
   { id: "race", title: "Typing Bike Race", category: "typing", emoji: "🏍️", tag: "Typing", desc: "Type the words to pedal your bike! Beat the rival rider to the finish line in 30 seconds." },
   { id: "blaster", title: "Type Blaster", category: "typing", emoji: "🚀", tag: "Typing", desc: "Words fall from the sky — type them before they land. 3 lives. How long can you survive?" }
 ];
@@ -366,6 +366,7 @@ function renderProfile() {
   if (list) {
     list.innerHTML = "";
     GAMES.forEach((g) => {
+      if (g.hidden) return;
       const li = document.createElement("li");
       const score = (user.best || {})[g.id];
       const scoreEl = document.createElement("span");
@@ -435,6 +436,7 @@ function renderGames() {
   grid.innerHTML = "";
 
   const visible = GAMES.filter(function (g) {
+    if (g.hidden) return false;
     const matchFilter = activeFilter === "all" || g.category === activeFilter;
     const matchSearch = !search || g.title.toLowerCase().indexOf(search) !== -1 || g.desc.toLowerCase().indexOf(search) !== -1 || g.category.indexOf(search) !== -1;
     return matchFilter && matchSearch;
