@@ -229,10 +229,85 @@ function closeModal(el) {
   if (overlay && overlay.id === "gameModal") stopCurrentGame();
 }
 
+function paintAvatar(el, avatar) {
+  if (!el) return;
+  el.innerHTML = "";
+  if (avatar && String(avatar).indexOf("data:image") === 0) {
+    const img = document.createElement("img");
+    img.className = "avatar-img";
+    img.src = avatar;
+    img.alt = "";
+    el.appendChild(img);
+  } else {
+    el.textContent = avatar || "\ud83c\udfae";
+  }
+}
+
+function compressAvatarFile(file, cb) {
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { toast("That's not an image file! \u274c", "error"); Sound.sfx("lose"); return; }
+  if (file.size > 5 * 1024 * 1024) { toast("Image too big \u2014 max 5 MB!", "error"); Sound.sfx("lose"); return; }
+  const reader = new FileReader();
+  reader.onload = function () {
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext("2d");
+        if (!ctx) { cb(String(reader.result)); return; }
+        ctx.fillStyle = "#1a1530";
+        ctx.fillRect(0, 0, 128, 128);
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 128, 128);
+        cb(c.toDataURL("image/jpeg", 0.85));
+      } catch (err) { cb(String(reader.result)); }
+    };
+    img.onerror = function () { toast("Could not read that image! \u274c", "error"); Sound.sfx("lose"); };
+    img.src = reader.result;
+  };
+  reader.onerror = function () { toast("Could not read that file! \u274c", "error"); Sound.sfx("lose"); };
+  reader.readAsDataURL(file);
+}
+
 function renderAvatarPicker(containerSel, selected, onPick) {
   const box = $(containerSel);
   if (!box) return;
   box.innerHTML = "";
+
+  const isPhoto = selected && String(selected).indexOf("data:image") === 0;
+  const upload = document.createElement("label");
+  upload.className = "avatar-option avatar-upload" + (isPhoto ? " selected" : "");
+  upload.title = lang === "bn" ? "\u09a8\u09bf\u099c\u09c7\u09b0 \u099b\u09ac\u09bf \u0986\u09aa\u09b2\u09cb\u09a1 \u0995\u09b0\u09cb" : "Upload your own photo";
+  const icon = document.createElement("span");
+  icon.className = "avatar-upload-icon";
+  icon.textContent = "\ud83d\udcf7";
+  const txt = document.createElement("span");
+  txt.className = "avatar-upload-txt";
+  txt.textContent = lang === "bn" ? "\u099b\u09ac\u09bf \u09a6\u09be\u0993" : "Photo";
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.className = "avatar-file-input";
+  upload.appendChild(icon);
+  upload.appendChild(txt);
+  upload.appendChild(input);
+  if (isPhoto) paintAvatar(icon, selected);
+  input.addEventListener("change", function () {
+    compressAvatarFile(input.files && input.files[0], function (dataURL) {
+      if (!dataURL) return;
+      input.value = "";
+      onPick(dataURL);
+      Array.from(box.children).forEach((c) => c.classList.remove("selected"));
+      upload.classList.add("selected");
+      icon.innerHTML = "";
+      paintAvatar(icon, dataURL);
+      Sound.sfx("win");
+      toast(lang === "bn" ? "\ud83d\udcf7 \u099b\u09ac\u09bf \u09b8\u09c7\u099f \u09b9\u09af\u09bc\u09c7\u0997\u09c7\u099b\u09c7!" : "\ud83d\udcf7 Photo set as your avatar!", "success");
+    });
+  });
+  box.appendChild(upload);
+
   AVATARS.forEach((a) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -326,7 +401,7 @@ function updateAuthUI() {
   if (user) {
     authBtns.classList.add("hidden");
     chip.classList.remove("hidden");
-    $("#chipAvatar").textContent = user.avatar;
+    paintAvatar($("#chipAvatar"), user.avatar);
     $("#chipName").textContent = user.username;
   } else {
     authBtns.classList.remove("hidden");
@@ -420,7 +495,7 @@ function renderProfile() {
   prompt.classList.add("hidden");
   dash.classList.remove("hidden");
 
-  $("#profileAvatar").textContent = user.avatar;
+  paintAvatar($("#profileAvatar"), user.avatar);
   $("#profileName").textContent = user.username;
   const joined = new Date(user.joined);
   $("#profileJoined").textContent = t("memberSince") + joined.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -499,7 +574,7 @@ function renderLeaderboard() {
     rank.textContent = ["🥇", "🥈", "🥉"][i] || "#" + (i + 1);
     const player = document.createElement("span");
     player.className = "lb-player";
-    const em = document.createElement("span"); em.className = "lb-emoji"; em.textContent = r.avatar;
+    const em = document.createElement("span"); em.className = "lb-emoji"; paintAvatar(em, r.avatar);
     const nm = document.createElement("span"); nm.className = "lb-name";
     nm.textContent = r.username + (r.me ? t("you") : "");
     player.appendChild(em); player.appendChild(nm);
