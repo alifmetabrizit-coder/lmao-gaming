@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LMAO GAMING — Play. Compete. Laugh.</title>
   <meta name="description" content="LMAO GAMING — neon mini-games, leaderboards, daily rewards and gamer profiles." />
+  <meta name="theme-color" content="#07060d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -21,19 +24,22 @@
       <a href="#home" class="logo" data-sfx><span class="logo-lmao">LMAO</span> GAMING<span class="logo-dot">_</span></a>
 
       <ul class="nav-links" id="navLinks">
-        <li><a href="#home" class="nav-link active" data-sfx>Home</a></li>
-        <li><a href="#games" class="nav-link" data-sfx>Games</a></li>
-        <li><a href="#leaderboard" class="nav-link" data-sfx>Leaderboard</a></li>
-        <li><a href="#profile" class="nav-link" data-sfx>Profile</a></li>
-        <li><a href="#about" class="nav-link" data-sfx>About</a></li>
-        <li><a href="#contact" class="nav-link" data-sfx>Contact</a></li>
+        <li><a href="#home" class="nav-link active" data-sfx data-i18n="home">Home</a></li>
+        <li><a href="#games" class="nav-link" data-sfx data-i18n="games">Games</a></li>
+        <li><a href="#leaderboard" class="nav-link" data-sfx data-i18n="leaderboard">Leaderboard</a></li>
+        <li><a href="#profile" class="nav-link" data-sfx data-i18n="profile">Profile</a></li>
+        <li><a href="#about" class="nav-link" data-sfx data-i18n="about">About</a></li>
+        <li><a href="#contact" class="nav-link" data-sfx data-i18n="contact">Contact</a></li>
       </ul>
 
       <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" title="Dark / Light mode" aria-label="Toggle theme">🌙</button>
+        <button class="icon-btn lang-btn" id="langToggle" title="ভাষা / Language" aria-label="Toggle language">বাং</button>
         <button class="icon-btn" id="soundToggle" title="Toggle sound effects & music" aria-label="Toggle sound">🔊</button>
+        <button class="btn btn-ghost btn-sm hidden" id="installBtn">📲 <span data-i18n="install">Install App</span></button>
         <div class="auth-buttons" id="authButtons">
-          <button class="btn btn-ghost" id="btnLogin">Log In</button>
-          <button class="btn btn-primary" id="btnSignup">Sign Up</button>
+          <button class="btn btn-ghost" id="btnLogin" data-i18n="login">Log In</button>
+          <button class="btn btn-primary" id="btnSignup" data-i18n="signup">Sign Up</button>
         </div>
         <button class="user-chip hidden" id="userChip" title="Open your profile">
           <span class="user-chip-avatar" id="chipAvatar">🎮</span>
@@ -49,57 +55,57 @@
   <main>
     <!-- HERO -->
     <section id="home" class="hero container">
-      <p class="hero-kicker">⚡ WELCOME TO THE ARCADE</p>
+      <p class="hero-kicker" data-i18n="heroKicker">⚡ WELCOME TO THE ARCADE</p>
       <h1 class="hero-title">PLAY. COMPETE.<br /><span class="neon-text">LAUGH OUT LOUD.</span></h1>
-      <p class="hero-sub">Free neon mini-games, daily rewards, leaderboards and a gamer profile that levels up as you play. No downloads — just click and play.</p>
+      <p class="hero-sub" data-i18n="heroSub">Free neon mini-games, daily rewards, leaderboards and a gamer profile that levels up as you play. No downloads — just click and play.</p>
       <div class="hero-cta">
-        <button class="btn btn-primary btn-lg" id="heroPlay" data-sfx>🎮 Start Playing</button>
-        <a href="#leaderboard" class="btn btn-ghost btn-lg" data-sfx>🏆 View Leaderboard</a>
+        <button class="btn btn-primary btn-lg" id="heroPlay" data-sfx data-i18n="heroPlay">🎮 Start Playing</button>
+        <a href="#leaderboard" class="btn btn-ghost btn-lg" data-sfx data-i18n="viewLb">🏆 View Leaderboard</a>
       </div>
       <div class="hero-stats">
-        <div class="stat"><span class="stat-num" id="statPlayers">12,408</span><span class="stat-label">Players</span></div>
-        <div class="stat"><span class="stat-num" id="statGames">5</span><span class="stat-label">Games</span></div>
-        <div class="stat"><span class="stat-num" id="statPoints">1.2M</span><span class="stat-label">XP Earned</span></div>
+        <div class="stat"><span class="stat-num" id="statPlayers">12,408</span><span class="stat-label" data-i18n="statPlayersL">Players</span></div>
+        <div class="stat"><span class="stat-num" id="statGames">8</span><span class="stat-label" data-i18n="statGamesL">Games</span></div>
+        <div class="stat"><span class="stat-num" id="statPoints">1.2M</span><span class="stat-label" data-i18n="statPointsL">XP Earned</span></div>
       </div>
     </section>
 
     <!-- GAMES -->
     <section id="games" class="section container">
       <div class="section-head">
-        <h2 class="section-title">🕹️ Game <span class="neon-text">Library</span></h2>
-        <p class="section-sub">Search, filter and jump into any game instantly.</p>
+        <h2 class="section-title"><span data-i18n="tGames">🕹️ Game</span> <span class="neon-text" data-i18n="tLibrary">Library</span></h2>
+        <p class="section-sub" data-i18n="gamesSub">Search, filter and jump into any game instantly.</p>
       </div>
 
       <div class="games-toolbar">
         <div class="search-box">
           <span class="search-icon">🔍</span>
-          <input type="text" id="gameSearch" placeholder="Search games..." autocomplete="off" />
+          <input type="text" id="gameSearch" placeholder="Search games..." autocomplete="off" data-i18n-ph="searchPh" />
         </div>
         <div class="filter-chips" id="filterChips">
-          <button class="chip active" data-filter="all" data-sfx>All</button>
-          <button class="chip" data-filter="arcade" data-sfx>Arcade</button>
-          <button class="chip" data-filter="reflex" data-sfx>Reflex</button>
-          <button class="chip" data-filter="puzzle" data-sfx>Puzzle</button>
-          <button class="chip" data-filter="typing" data-sfx>⌨️ Typing</button>
+          <button class="chip active" data-filter="all" data-sfx data-i18n="chipAll">All</button>
+          <button class="chip" data-filter="arcade" data-sfx data-i18n="chipArcade">Arcade</button>
+          <button class="chip" data-filter="reflex" data-sfx data-i18n="chipReflex">Reflex</button>
+          <button class="chip" data-filter="puzzle" data-sfx data-i18n="chipPuzzle">Puzzle</button>
+          <button class="chip" data-filter="typing" data-sfx data-i18n="chipTyping">⌨️ Typing</button>
         </div>
       </div>
 
       <div class="games-grid" id="gamesGrid"></div>
-      <p class="empty-msg hidden" id="gamesEmpty">😕 No games match your search. Try another keyword!</p>
+      <p class="empty-msg hidden" id="gamesEmpty" data-i18n="emptyMsg">😕 No games match your search. Try another keyword!</p>
     </section>
 
     <!-- LEADERBOARD -->
     <section id="leaderboard" class="section container">
       <div class="section-head">
-        <h2 class="section-title">🏆 <span class="neon-text">Leaderboard</span></h2>
-        <p class="section-sub">Top players ranked by total XP. Earn XP from games and daily rewards.</p>
+        <h2 class="section-title"><span data-i18n="tLbEmoji">🏆</span> <span class="neon-text" data-i18n="tLeaderboard">Leaderboard</span></h2>
+        <p class="section-sub" data-i18n="lbSub">Top players ranked by total XP. Earn XP from games and daily rewards.</p>
       </div>
       <div class="leaderboard-card">
         <div class="lb-row lb-head">
-          <span class="lb-rank">#</span>
-          <span class="lb-player">Player</span>
-          <span class="lb-level">Level</span>
-          <span class="lb-score">XP</span>
+          <span class="lb-rank" data-i18n="lbRank">#</span>
+          <span class="lb-player" data-i18n="lbPlayer">Player</span>
+          <span class="lb-level" data-i18n="lbLevel">Level</span>
+          <span class="lb-score" data-i18n="lbScore">XP</span>
         </div>
         <div id="leaderboardBody"></div>
       </div>
@@ -108,15 +114,15 @@
     <!-- PROFILE DASHBOARD -->
     <section id="profile" class="section container">
       <div class="section-head">
-        <h2 class="section-title">👤 <span class="neon-text">Profile Dashboard</span></h2>
-        <p class="section-sub">Your gamer identity, stats and daily reward.</p>
+        <h2 class="section-title"><span data-i18n="tProfileEmoji">👤</span> <span class="neon-text" data-i18n="tDashboard">Profile Dashboard</span></h2>
+        <p class="section-sub" data-i18n="profileSub">Your gamer identity, stats and daily reward.</p>
       </div>
 
       <div class="profile-login-prompt card" id="profilePrompt">
         <div class="prompt-emoji">🔒</div>
-        <h3>Log in to view your dashboard</h3>
-        <p>Create a free gamer profile to earn XP, keep a streak and climb the leaderboard.</p>
-        <button class="btn btn-primary" id="promptLoginBtn">Log In / Sign Up</button>
+        <h3 data-i18n="promptTitle">Log in to view your dashboard</h3>
+        <p data-i18n="promptText">Create a free gamer profile to earn XP, keep a streak and climb the leaderboard.</p>
+        <button class="btn btn-primary" id="promptLoginBtn" data-i18n="promptLoginBtn">Log In / Sign Up</button>
       </div>
 
       <div class="profile-dashboard hidden" id="profileDashboard">
@@ -133,30 +139,46 @@
               <div class="level-bar"><div class="level-fill" id="levelFill"></div></div>
               <span class="level-next" id="levelNext">0/500 XP</span>
             </div>
-            <button class="btn btn-ghost btn-sm" id="renameBtn">✏️ Change Username</button>
+            <button class="btn btn-ghost btn-sm" id="renameBtn" data-i18n="renameBtn">✏️ Change Username</button>
           </div>
 
           <div class="card stats-card">
-            <h3 class="card-title">📊 Your Stats</h3>
+            <h3 class="card-title" data-i18n="statsTitle">📊 Your Stats</h3>
             <div class="stats-grid">
-              <div class="stat-box"><span class="stat-box-num" id="statXP">0</span><span>Total XP</span></div>
-              <div class="stat-box"><span class="stat-box-num" id="statStreak">0</span><span>Day Streak 🔥</span></div>
-              <div class="stat-box"><span class="stat-box-num" id="statPlayed">0</span><span>Games Played</span></div>
-              <div class="stat-box"><span class="stat-box-num" id="statBest">0</span><span>Best Game Score</span></div>
+              <div class="stat-box"><span class="stat-box-num" id="statXP">0</span><span data-i18n="statXpL">Total XP</span></div>
+              <div class="stat-box"><span class="stat-box-num" id="statStreak">0</span><span data-i18n="statStreakL">Day Streak 🔥</span></div>
+              <div class="stat-box"><span class="stat-box-num" id="statPlayed">0</span><span data-i18n="statPlayedL">Games Played</span></div>
+              <div class="stat-box"><span class="stat-box-num" id="statBest">0</span><span data-i18n="statBestL">Best Game Score</span></div>
             </div>
           </div>
 
           <div class="card reward-card">
-            <h3 class="card-title">🎁 Daily Login Reward</h3>
-            <p class="reward-desc">Log in every day for bigger bonuses. Miss a day and the streak resets!</p>
+            <h3 class="card-title" data-i18n="rewardTitle">🎁 Daily Login Reward</h3>
+            <p class="reward-desc" data-i18n="rewardDesc">Log in every day for bigger bonuses. Miss a day and the streak resets!</p>
             <div class="streak-track" id="streakTrack"></div>
             <button class="btn btn-primary btn-block" id="claimBtn">🎁 Claim Today's Reward</button>
             <p class="reward-timer" id="rewardTimer"></p>
           </div>
 
           <div class="card best-card">
-            <h3 class="card-title">🥇 Your High Scores</h3>
+            <h3 class="card-title" data-i18n="bestTitle">🥇 Your High Scores</h3>
             <ul class="best-list" id="bestScoresList"></ul>
+          </div>
+
+          <div class="card badges-card">
+            <h3 class="card-title" data-i18n="badgesTitle">🏅 Achievements</h3>
+            <div class="badges-grid" id="badgesGrid"></div>
+          </div>
+
+          <div class="card weekly-card">
+            <h3 class="card-title" data-i18n="weeklyTitle">📅 Weekly Challenge</h3>
+            <p class="reward-desc" id="weeklyDesc"></p>
+            <div class="level-row">
+              <span class="level-badge" id="weeklyBadge">0/300</span>
+              <div class="level-bar"><div class="level-fill" id="weeklyFill"></div></div>
+              <span class="level-next">XP</span>
+            </div>
+            <button class="btn btn-primary btn-block" id="weeklyClaimBtn" disabled>🎁 <span data-i18n="weeklyBtn">Claim Weekly Bonus (+100 XP)</span></button>
           </div>
         </div>
       </div>
@@ -165,7 +187,7 @@
     <!-- ABOUT -->
     <section id="about" class="section container">
       <div class="section-head">
-        <h2 class="section-title">💫 About <span class="neon-text">LMAO GAMING</span></h2>
+        <h2 class="section-title"><span data-i18n="tAbout">💫 About</span> <span class="neon-text" data-i18n="tLmao">LMAO GAMING</span></h2>
       </div>
       <div class="about-grid">
         <div class="card about-card">
@@ -186,23 +208,23 @@
     <!-- CONTACT -->
     <section id="contact" class="section container">
       <div class="section-head">
-        <h2 class="section-title">📬 Contact <span class="neon-text">Us</span></h2>
-        <p class="section-sub">Found a bug, want a game, or just want to say GG? Drop us a message.</p>
+        <h2 class="section-title"><span data-i18n="tContactEmoji">📬</span> <span class="neon-text" data-i18n="tContact">Contact Us</span></h2>
+        <p class="section-sub" data-i18n="contactSub">Found a bug, want a game, or just want to say GG? Drop us a message.</p>
       </div>
       <div class="contact-grid">
         <form class="card contact-form" id="contactForm" novalidate>
           <div class="form-row">
             <div class="form-group">
-              <label for="contactName">Name</label>
+              <label for="contactName" data-i18n="lblName">Name</label>
               <input type="text" id="contactName" placeholder="Your name" required />
             </div>
             <div class="form-group">
-              <label for="contactEmail">Email</label>
+              <label for="contactEmail" data-i18n="lblEmail">Email</label>
               <input type="email" id="contactEmail" placeholder="you@example.com" required />
             </div>
           </div>
           <div class="form-group">
-            <label for="contactSubject">Subject</label>
+            <label for="contactSubject" data-i18n="lblSubject">Subject</label>
             <select id="contactSubject">
               <option>General question</option>
               <option>Bug report 🐛</option>
@@ -211,10 +233,10 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="contactMessage">Message</label>
+            <label for="contactMessage" data-i18n="lblMessage">Message</label>
             <textarea id="contactMessage" rows="5" placeholder="Tell us everything..." required></textarea>
           </div>
-          <button type="submit" class="btn btn-primary btn-block" data-sfx>🚀 Send Message</button>
+          <button type="submit" class="btn btn-primary btn-block" data-sfx data-i18n="contactSend">🚀 Send Message</button>
         </form>
         <div class="contact-info">
           <div class="card contact-info-card"><span class="ci-icon">📧</span><div><h4>Email</h4><p>support@lmaogaming.fun</p></div></div>
@@ -227,7 +249,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p><span class="logo-lmao">LMAO</span> GAMING © 2025 — Made with 💜 for gamers.</p>
+      <p><span class="logo-lmao">LMAO</span> GAMING © 2025 — <span data-i18n="footerText">Made with 💜 for gamers.</span></p>
       <div class="footer-links">
         <a href="#games" data-sfx>Games</a>
         <a href="#leaderboard" data-sfx>Leaderboard</a>

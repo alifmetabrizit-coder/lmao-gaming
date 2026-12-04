@@ -597,6 +597,100 @@ body {
 }
 input, textarea { -webkit-user-select: text; user-select: text; }
 
+/* ---------- Light theme ---------- */
+body.light {
+  --bg: #f3f0fb;
+  --bg-2: #ffffff;
+  --card: #ffffff;
+  --card-2: #efe9fc;
+  --border: #ddd2f6;
+  --text: #241a3d;
+  --muted: #6b6390;
+  --glow: 0 0 10px rgba(124, 58, 237, 0.3), 0 0 26px rgba(124, 58, 237, 0.14);
+}
+body.light .site-header { background: rgba(243, 240, 251, 0.9); }
+body.light .bg-fx .orb { opacity: 0.16; }
+body.light .grid-overlay {
+  background-image:
+    linear-gradient(rgba(124, 58, 237, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 58, 237, 0.07) 1px, transparent 1px);
+}
+body.light .nav-links,
+body.light .footer-links a { color: var(--muted); }
+body.light .stat-box,
+body.light .level-bar,
+body.light .streak-day,
+body.light .reaction-pad,
+body.light .memory-card,
+body.light .whack-hole,
+body.light .blaster-field,
+body.light .race-lane,
+body.light .snake-canvas,
+body.light .form-group input,
+body.light .form-group textarea,
+body.light .form-group select,
+body.light .typing-input,
+body.light .guess-input-row input,
+body.light .guess-log div,
+body.light .avatar-option,
+body.light .icon-btn,
+body.light .user-chip,
+body.light .chip,
+body.light .toast,
+body.light .modal-close,
+body.light .snake-key,
+body.light .auth-tabs,
+body.light .search-box input { background: var(--bg); }
+body.light .neon-text { color: var(--neon-3); text-shadow: 0 0 8px rgba(124, 58, 237, 0.35); }
+body.light .logo-dot { color: var(--neon-3); }
+body.light .lb-row.me { background: rgba(124, 58, 237, 0.08); }
+body.light .lb-head { background: rgba(124, 58, 237, 0.08); }
+body.light .game-tag { background: rgba(124, 58, 237, 0.08); }
+body.light .modal-overlay { background: rgba(40, 30, 70, 0.45); }
+.lang-btn { font-weight: 800; font-size: 0.82rem; letter-spacing: 0.5px; }
+
+/* ---------- Badges ---------- */
+.badges-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.badge-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 4px; border-radius: 12px; text-align: center;
+  background: var(--bg); border: 1px solid var(--border);
+  font-size: 0.62rem; color: var(--muted); font-weight: 600;
+  filter: grayscale(1); opacity: 0.55; transition: all 0.3s;
+}
+.badge-cell .badge-emoji { font-size: 1.5rem; }
+.badge-cell.earned {
+  filter: none; opacity: 1;
+  background: rgba(168, 85, 247, 0.12); border-color: var(--neon);
+  color: var(--neon-2); box-shadow: 0 0 10px rgba(168, 85, 247, 0.35);
+  animation: badgePop 0.4s ease;
+}
+@keyframes badgePop { 50% { transform: scale(1.15); } }
+
+/* ---------- Game 9: Aim Trainer ---------- */
+.aim-field {
+  position: relative; width: 100%; max-width: 430px; height: 260px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; cursor: crosshair;
+}
+.aim-target {
+  position: absolute; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle, var(--neon-2), var(--neon-3));
+  border: 2px solid #fff; box-shadow: var(--glow);
+  cursor: crosshair; transition: transform 0.08s;
+  animation: targetIn 0.15s ease;
+}
+@keyframes targetIn { from { transform: scale(0); } to { transform: scale(1); } }
+.aim-target:active { transform: scale(0.85); }
+
+/* ---------- Game 10: Endless Runner / Game 11: Maze ---------- */
+.runner-canvas, .maze-canvas {
+  border: 2px solid var(--neon); border-radius: 12px;
+  background: #0d0b18; box-shadow: var(--glow); max-width: 100%; height: auto;
+  touch-action: manipulation;
+}
+.maze-hint { color: var(--muted); font-size: 0.8rem; }
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
