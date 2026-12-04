@@ -80,8 +80,18 @@ body {
 .navbar { display: flex; align-items: center; gap: 20px; padding: 14px 0; }
 
 .logo {
+  display: inline-flex; align-items: center; gap: 9px;
   font-size: 1.3rem; font-weight: 800; letter-spacing: 1px;
   color: var(--text); text-decoration: none; white-space: nowrap;
+}
+.logo-emblem {
+  width: 32px; height: 32px; flex: none;
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.7));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.logo:hover .logo-emblem {
+  transform: scale(1.08) rotate(-4deg);
+  filter: drop-shadow(0 0 16px rgba(192, 132, 252, 0.95));
 }
 .logo-lmao { color: var(--neon-2); text-shadow: var(--glow); }
 .logo-dot { color: var(--neon); animation: blink 1.1s steps(1) infinite; }
@@ -643,6 +653,7 @@ body.light .auth-tabs,
 body.light .search-box input { background: var(--bg); }
 body.light .neon-text { color: var(--neon-3); text-shadow: 0 0 8px rgba(124, 58, 237, 0.35); }
 body.light .logo-dot { color: var(--neon-3); }
+body.light .logo-emblem { filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.45)); }
 body.light .lb-row.me { background: rgba(124, 58, 237, 0.08); }
 body.light .lb-head { background: rgba(124, 58, 237, 0.08); }
 body.light .game-tag { background: rgba(124, 58, 237, 0.08); }

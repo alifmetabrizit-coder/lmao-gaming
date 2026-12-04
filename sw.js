@@ -1,10 +1,11 @@
-const CACHE = "lmao-gaming-v1";
+const CACHE = "lmao-gaming-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
   "./script.js",
   "./manifest.json",
+  "./logo.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
