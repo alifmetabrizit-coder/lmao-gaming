@@ -103,7 +103,8 @@ const GAMES = [
   { id: "aim", hidden: true, title: "Aim Trainer", category: "reflex", emoji: "🎯", tag: "New", desc: "Targets pop up — smash them as fast as you can. 20 seconds, how sharp is your aim?", descBn: "টার্গেট ফুটে উঠবে — যত দ্রুত সম্ভব ক্লিক করো! ২০ সেকেন্ডে কত ভালো এইম তোমার?" },
   { id: "runner", hidden: true, title: "Neon Runner", category: "arcade", emoji: "🏃", tag: "New", desc: "Run, jump, dodge! Press Space or tap to jump over obstacles. How far can you go?", descBn: "দৌড়াও, জাম্প দাও, বাধা এড়াও! Space বা ট্যাপ করে জাম্প — কত দূর পারো?" },
   { id: "maze", hidden: true, title: "Neon Maze", category: "puzzle", emoji: "🧭", tag: "New", desc: "A new glowing maze every time — use arrow keys to reach the 🏁 before time runs out!", descBn: "প্রতিবার নতুন জ্বলজ্বলে মেজ — arrow key দিয়ে সময় শেষ হওয়ার আগে 🏁 পর্যন্ত পৌঁছাও!" },
-  { id: "duel", hidden: true, title: "Bike Duel (2 Player)", category: "typing", emoji: "\u2694\ufe0f", tag: "Multiplayer", desc: "Race a friend! Same-device 2-player typing duel \u2014 or play ONLINE with a friend code!", descBn: "\u09ac\u09a8\u09cd\u09a7\u09c1\u09b0 \u09b8\u09be\u09a5\u09c7 \u09b0\u09c7\u09b8! \u098f\u0995\u0987 \u09ab\u09cb\u09a8\u09c7 \u09e8 \u099c\u09a8\u09c7\u09b0 \u099f\u09be\u0987\u09aa\u09bf\u0982 \u09a1\u09c1\u09af\u09bc\u09c7\u09b2 \u2014 \u0985\u09a5\u09ac\u09be friend code \u09a6\u09bf\u09af\u09bc\u09c7 \u0985\u09a8\u09b2\u09be\u0987\u09a8\u09c7 \u0996\u09c7\u09b2\u09cb!" }
+  { id: "duel", hidden: true, title: "Bike Duel (2 Player)", category: "typing", emoji: "\u2694\ufe0f", tag: "Multiplayer", desc: "Race a friend! Same-device 2-player typing duel \u2014 or play ONLINE with a friend code!", descBn: "\u09ac\u09a8\u09cd\u09a7\u09c1\u09b0 \u09b8\u09be\u09a5\u09c7 \u09b0\u09c7\u09b8! \u098f\u0995\u0987 \u09ab\u09cb\u09a8\u09c7 \u09e8 \u099c\u09a8\u09c7\u09b0 \u099f\u09be\u0987\u09aa\u09bf\u0982 \u09a1\u09c1\u09af\u09bc\u09c7\u09b2 \u2014 \u0985\u09a5\u09ac\u09be friend code \u09a6\u09bf\u09af\u09bc\u09c7 \u0985\u09a8\u09b2\u09be\u0987\u09a8\u09c7 \u0996\u09c7\u09b2\u09cb!" },
+  { id: "car", title: "Pixel Car Racer", category: "arcade", emoji: "\ud83c\udfce\ufe0f", tag: "New", desc: "Drag race! Watch the RPM, shift in the GREEN zone for perfect boosts. 400m \u2014 beat the rival!", descBn: "\u09a1\u09cd\u09b0\u09be\u0997 \u09b0\u09c7\u09b8! RPM \u0997\u09cd\u09b0\u09c0\u09a8 \u099c\u09cb\u09a8\u09c7 SHIFT \u099a\u09be\u09aa\u09cb \u2014 \u09aa\u09be\u09b0\u09ab\u09c7\u0995\u09cd\u09df \u09b6\u09bf\u09ab\u09cd\u099f = \u09ac\u09c1\u09b8\u09cd\u099f! \u09ea\u09e6\u09e6 \u09ae\u09bf\u099f\u09be\u09b0 \u09a6\u09cc\u09a1\u09bc\u09be\u0993!" }
 ];
 const CATEGORIES = { arcade: "Arcade", reflex: "Reflex", puzzle: "Puzzle", typing: "Typing" };
 
@@ -852,6 +853,7 @@ function openGame(id) {
   else if (id === "runner") gameRunner();
   else if (id === "maze") gameMaze();
   else if (id === "duel") gameDuel();
+  else if (id === "car") gameCar();
 }
 
 function keyHandler(e) {
@@ -2005,6 +2007,223 @@ function duelOnlineWatch(code, mySlot, myName, words) {
       if (msgEl) msgEl.textContent = bn ? "ঘরে ঢোকা হয়েছে — হোস্টের শুরু করার অপেক্ষায়..." : "Joined — waiting for host to start...";
     }
   });
+}
+
+/* ---------- Game 13: Pixel Car Racer ---------- */
+let carKeyHandler = null;
+function gameCar() {
+  const bn = lang === "bn";
+  if (carKeyHandler) {
+    const idx = gameKeyHandlers.indexOf(carKeyHandler);
+    if (idx !== -1) gameKeyHandlers.splice(idx, 1);
+    document.removeEventListener("keydown", carKeyHandler);
+  }
+  const stage = stageHTML(
+    '<p class="game-desc">' + (bn ? "RPM \u0997\u09cd\u09b0\u09c0\u09a8 \u099c\u09cb\u09a8\u09c7 (\u09ed\u09e6%) SHIFT \u099a\u09be\u09aa\u09cb \u2014 \u09aa\u09be\u09b0\u09ab\u09c7\u0995\u09cd\u09df \u09b6\u09bf\u09ab\u09cd\u099f = \u09ac\u09c1\u09b8\u09cd\u099f! \u09ea\u09e6\u09e6 \u09ae\u09bf\u099f\u09be\u09b0 \u09a1\u09cd\u09b0\u09cd\u09af\u09be\u0997 \u09b0\u09c7\u09b8!" : "Shift when RPM is in the GREEN zone \u2014 perfect shift = boost! 400m drag race, beat the rival car!") + '</p>' +
+    '<div class="game-hud"><span>' + (bn ? "\u0997\u09bf\u09df\u09be\u09b0" : "Gear") + ': <b id="carGear">1</b></span><span>' + (bn ? "\u0997\u09a4\u09bf" : "Speed") + ': <b id="carSpeed">0</b> km/h</span><span>' + (bn ? "\u09a6\u09c2\u09b0\u09a4\u09cd\u09ac" : "Dist") + ': <b id="carDist">0</b>/400m</span></div>' +
+    '<div class="rpm-track"><div class="rpm-zone"></div><div class="rpm-fill" id="carRpm"></div></div>' +
+    '<canvas id="carCanvas" class="car-canvas" width="640" height="230"></canvas>' +
+    '<button class="btn btn-primary btn-block" id="carShift">\u2699\ufe0f ' + (bn ? "\u09b6\u09bf\u09ab\u09cd\u099f (Space)" : "SHIFT (Space)") + '</button>'
+  );
+  if (!stage) return;
+  const canvas = $("#carCanvas");
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const FINISH = 400, PX_M = 2.3, W = canvas.width, H = canvas.height;
+  const SPEEDS = [70, 110, 150, 190, 230, 280];
+  const ACCEL = [58, 50, 44, 39, 35, 31];
+  const GEARS = SPEEDS.length;
+
+  let gear = 0, rpm = 0, dist = 0, rivalGear = 0, rivalRpm = 0, rivalDist = 0;
+  let boost = 0, bog = 0, rivalBoost = 0;
+  let perfects = 0, elapsed = 0, countdown = 3000, over = false;
+  let aiTarget = 80, msg = null, phase = 0;
+
+  const input = $("#carShift");
+  if (input) input.addEventListener("click", doShift);
+  carKeyHandler = function (e) {
+    if (e.code === "Space" || e.key === " " || e.key === "Enter") { e.preventDefault(); doShift(); }
+  };
+  addKeyHandler(carKeyHandler);
+  canvas.addEventListener("click", doShift);
+  canvas.addEventListener("touchstart", function (e) { e.preventDefault(); doShift(); }, { passive: false });
+
+  function doShift() {
+    if (over || countdown > 0) return;
+    if (rpm >= 92) {
+      if (gear >= GEARS - 1) { boost = Math.max(boost, 0.7); setMsg("NITRO!", "#4ade80"); }
+      else { gear++; rivalCheck(); rpm = 55; setMsg("GOOD SHIFT", "#c084fc"); }
+      Sound.sfx("point");
+    } else if (rpm >= 70) {
+      if (gear >= GEARS - 1) { boost = Math.max(boost, 1.0); setMsg("PERFECT NITRO!", "#4ade80"); }
+      else { gear++; rpm = 45 + Math.random() * 5; boost = 0.9; perfects++; setMsg("PERFECT SHIFT!", "#4ade80"); }
+      Sound.sfx("point");
+    } else {
+      rpm = 35; bog = 0.8;
+      setMsg("BOG! TOO EARLY", "#f43f5e");
+      Sound.sfx("lose");
+    }
+  }
+  function rivalCheck() { /* placeholder to keep hook naming clear */ }
+  function setMsg(text, color) { msg = { text: text, color: color, t: 0.9 }; }
+
+  function step(dt) {
+    const accelMult = (boost > 0 ? 1.8 : 1) * (bog > 0 ? 0.45 : 1) * (rpm >= 100 ? 0.35 : 1);
+    rpm += ACCEL[gear] * dt * accelMult;
+    if (rpm > 100) rpm = 100;
+    let speed = SPEEDS[gear] * (rpm / 100) * (boost > 0 ? 1.1 : 1);
+    dist += (speed / 3.6) * dt;
+
+    if (rivalRpm >= aiTarget) {
+      if (rivalGear < GEARS - 1) {
+        rivalGear++;
+        rivalRpm = Math.random() < 0.15 ? 30 : 50 + Math.random() * 8;
+        if (rivalRpm >= 45 && rivalRpm <= 55) rivalBoost = 0.5;
+        aiTarget = 76 + Math.random() * 14;
+      }
+    }
+    const rMult = (rivalBoost > 0 ? 1.5 : 1) * (rivalRpm >= 100 ? 0.5 : 1);
+    rivalRpm += ACCEL[rivalGear] * dt * 0.95 * rMult;
+    if (rivalRpm > 100) rivalRpm = 100;
+    const rSpeed = SPEEDS[rivalGear] * (rivalRpm / 100);
+    rivalDist += (rSpeed / 3.6) * dt;
+
+    if (boost > 0) boost -= dt;
+    if (bog > 0) bog -= dt;
+    if (rivalBoost > 0) rivalBoost -= dt;
+    if (msg) { msg.t -= dt; if (msg.t <= 0) msg = null; }
+    phase = Math.floor(Math.max(dist, rivalDist) * 0.6);
+  }
+
+  function pix(x, y, w, h, col) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
+  function drawCar(cx, cy, body, dark, boostOn) {
+    const P = 3;
+    pix(cx - 1 * P, cy + 2 * P, 2 * P, 1 * P, dark);
+    pix(cx, cy + 4 * P, 16 * P, 3 * P, body);
+    pix(cx + 2 * P, cy + 2 * P, 10 * P, 2 * P, body);
+    pix(cx + 4 * P, cy, 7 * P, 2 * P, body);
+    pix(cx + 5 * P, cy + 0.6 * P, 5 * P, 1.2 * P, "#bfe3ff");
+    pix(cx + 2 * P, cy + 4.6 * P, 12 * P, 1 * P, dark);
+    pix(cx + 15 * P, cy + 4 * P, 1 * P, 2 * P, "#ffe066");
+    const wo = phase % 2 ? P : 0;
+    pix(cx + 2 * P, cy + 7 * P, 4 * P, 4 * P, "#0a0912");
+    pix(cx + 10 * P, cy + 7 * P, 4 * P, 4 * P, "#0a0912");
+    pix(cx + 3 * P + wo, cy + 8 * P, 2 * P, 2 * P, "#4b4569");
+    pix(cx + 11 * P + wo, cy + 8 * P, 2 * P, 2 * P, "#4b4569");
+    if (boostOn) {
+      pix(cx - 3 * P, cy + 5 * P, 2 * P, 2 * P, "#fb923c");
+      pix(cx - 5 * P, cy + 5.5 * P, 2 * P, 1 * P, "#fde047");
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = "#0d0b18";
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26; i++) {
+      const sx = (i * 97 + 31) % W, sy = (i * 53) % 70;
+      pix(sx, sy, 2, 2, "rgba(192,132,252,0.35)");
+    }
+    const camX = Math.max(dist, rivalDist) - 95;
+    const toX = function (m) { return 42 + (m - camX) * PX_M; };
+
+    pix(0, 40, W, 78, "#12101f");
+    pix(0, 118, W, 78, "#0f0d1a");
+    pix(0, 118, W, 3, "#2a2145");
+    pix(0, 196, W, 3, "#2a2145");
+    const off = (camX * PX_M) % 44;
+    for (let x = -off; x < W; x += 44) pix(x, 117, 22, 3, "rgba(168,85,247,0.4)");
+
+    for (let m = Math.ceil(camX / 50) * 50; m <= FINISH; m += 50) {
+      const x = toX(m);
+      if (x < -10 || x > W + 10) continue;
+      pix(x, 40, 2, 156, "rgba(154,146,184,0.35)");
+      ctx.fillStyle = "rgba(154,146,184,0.7)";
+      ctx.font = "10px monospace";
+      ctx.fillText(m + "m", x + 3, 52);
+    }
+    if (FINISH >= camX - 10) {
+      const fx = toX(FINISH);
+      if (fx < W + 16) {
+        for (let ry = 40; ry < 196; ry += 8) {
+          for (let rx = 0; rx < 8; rx += 4) {
+            pix(fx + rx, ry, 4, 4, ((ry / 8) + (rx / 4)) % 2 === 0 ? "#ece9f7" : "#1a1530");
+          }
+        }
+      }
+    }
+
+    drawCar(toX(dist), 58, "#a855f7", "#6d28d9", boost > 0);
+    drawCar(toX(rivalDist), 140, "#f43f5e", "#9f1239", rivalBoost > 0);
+
+    ctx.font = "bold 11px monospace";
+    ctx.fillStyle = "#c084fc";
+    ctx.fillText("YOU", 6, 54);
+    ctx.fillStyle = "#f43f5e";
+    ctx.fillText("RIVAL", 6, 152);
+
+    if (msg) {
+      ctx.font = "bold 16px monospace";
+      ctx.fillStyle = msg.color;
+      ctx.globalAlpha = Math.min(1, msg.t * 2);
+      ctx.fillText(msg.text, 150, 36);
+      ctx.globalAlpha = 1;
+    }
+    if (countdown > 0) {
+      const n = Math.ceil(countdown / 1000);
+      ctx.font = "bold 54px monospace";
+      ctx.fillStyle = n <= 1 ? "#4ade80" : "#c084fc";
+      ctx.globalAlpha = 0.85;
+      ctx.fillText(n > 0 ? String(n) : "GO!", W / 2 - 30, H / 2 + 14);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function paintHUD() {
+    const g = $("#carGear"), s = $("#carSpeed"), d = $("#carDist"), f = $("#carRpm");
+    if (g) g.textContent = gear + 1;
+    if (s) s.textContent = Math.round(SPEEDS[gear] * (rpm / 100));
+    if (d) d.textContent = Math.min(FINISH, Math.floor(dist));
+    if (f) {
+      f.style.width = rpm + "%";
+      f.style.background = rpm >= 92 ? "#f43f5e" : rpm >= 70 ? "#4ade80" : "linear-gradient(90deg,#a855f7,#c084fc)";
+    }
+  }
+
+  function end() {
+    if (over) return;
+    over = true;
+    if (mainIv) clearInterval(mainIv);
+    const won = dist >= rivalDist;
+    Sound.sfx(won ? "win" : "lose");
+    const score = (won ? 500 : 150) + perfects * 25;
+    const xp = Math.max(20, Math.round(score / 3));
+    resultScreen(
+      won ? "\ud83c\udfc6 YOU WIN!" : "\ud83d\udca5 RIVAL WINS",
+      (bn ? "\u09b8\u09ae\u09df: " : "Time: ") + (elapsed / 1000).toFixed(2) + "s \u2014 " + (bn ? "\u09aa\u09be\u09b0\u09ab\u09c7\u0995\u09cd\u09df \u09b6\u09bf\u09ab\u09cd\u099f: " : "Perfect shifts: ") + perfects,
+      xp, gameCar
+    );
+    awardXP("car", score, xp);
+  }
+
+  let mainIv = setInterval(function () {
+    if (over) return;
+    if (countdown > 0) {
+      countdown -= 30;
+      if (countdown <= 0) { countdown = 0; Sound.sfx("open"); }
+      draw(); paintHUD();
+      return;
+    }
+    elapsed += 30;
+    step(0.03);
+    paintHUD();
+    draw();
+    if (dist >= FINISH || rivalDist >= FINISH) end();
+  }, 30);
+  addTimer(mainIv);
+  draw();
+  paintHUD();
 }
 
 /* ---------------- Rename / avatar (logged-in) ---------------- */

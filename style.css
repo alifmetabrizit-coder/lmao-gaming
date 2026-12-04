@@ -767,6 +767,28 @@ body.light .modal-overlay { background: rgba(40, 30, 70, 0.45); }
 .duel-menu .typing-input { text-align: center; letter-spacing: 6px; text-transform: uppercase; }
 .duel-msg { text-align: center; color: var(--muted); font-size: 0.85rem; min-height: 1.4em; }
 
+/* ---------- Game 13: Pixel Car Racer ---------- */
+.car-canvas {
+  border: 2px solid var(--neon); border-radius: 12px;
+  background: #0d0b18; box-shadow: var(--glow); max-width: 100%; height: auto;
+  touch-action: manipulation; display: block; margin: 0 auto 10px;
+}
+.rpm-track {
+  position: relative; height: 16px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  overflow: hidden; margin-bottom: 10px;
+}
+.rpm-zone {
+  position: absolute; left: 70%; width: 22%; top: 0; bottom: 0;
+  background: rgba(74, 222, 128, 0.22);
+  border-left: 1px solid rgba(74, 222, 128, 0.6);
+  border-right: 1px solid rgba(74, 222, 128, 0.6);
+}
+.rpm-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+  background: linear-gradient(90deg, #a855f7, #c084fc);
+}
+
 /* ---------- Leaderboard podium (top 3) ---------- */
 .podium {
   display: flex; align-items: flex-end; justify-content: center;
