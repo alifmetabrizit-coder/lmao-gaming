@@ -767,6 +767,61 @@ body.light .modal-overlay { background: rgba(40, 30, 70, 0.45); }
 .duel-menu .typing-input { text-align: center; letter-spacing: 6px; text-transform: uppercase; }
 .duel-msg { text-align: center; color: var(--muted); font-size: 0.85rem; min-height: 1.4em; }
 
+/* ---------- Leaderboard podium (top 3) ---------- */
+.podium {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 16px; padding: 30px 12px 22px;
+  border-bottom: 1px solid var(--border); margin-bottom: 6px;
+}
+.pod-slot { display: flex; flex-direction: column; align-items: center; width: 30%; max-width: 150px; }
+.pod-crown { font-size: 1.5rem; line-height: 1; margin-bottom: 4px; animation: crownFloat 2.6s ease-in-out infinite; }
+@keyframes crownFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.pod-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; background: var(--card-2); border: 2px solid var(--border);
+  overflow: hidden;
+}
+.pod-avatar .avatar-img { width: 100%; height: 100%; }
+.pod-1 .pod-avatar { border-color: #fbbf24; box-shadow: 0 0 16px rgba(251, 191, 36, 0.55); }
+.pod-2 .pod-avatar { border-color: #cbd5e1; box-shadow: 0 0 12px rgba(203, 213, 225, 0.4); }
+.pod-3 .pod-avatar { border-color: #e08b4e; box-shadow: 0 0 12px rgba(224, 139, 78, 0.4); }
+.pod-name {
+  margin-top: 7px; font-size: 0.78rem; font-weight: 700; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pod-xp { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+.pod-bar {
+  width: 100%; margin-top: 9px; border-radius: 10px 10px 0 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  font-weight: 800; font-size: 1.15rem; color: rgba(255, 255, 255, 0.92);
+  padding-top: 8px;
+}
+.pod-1 .pod-bar {
+  height: 96px;
+  background: linear-gradient(180deg, #fbbf24, #b45309);
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.4), inset 0 2px 8px rgba(255, 255, 255, 0.35);
+}
+.pod-2 .pod-bar {
+  height: 66px;
+  background: linear-gradient(180deg, #e2e8f0, #64748b);
+  box-shadow: 0 0 18px rgba(203, 213, 225, 0.25), inset 0 2px 8px rgba(255, 255, 255, 0.4);
+}
+.pod-3 .pod-bar {
+  height: 48px;
+  background: linear-gradient(180deg, #e08b4e, #8a4a1d);
+  box-shadow: 0 0 18px rgba(224, 139, 78, 0.3), inset 0 2px 8px rgba(255, 255, 255, 0.3);
+}
+.pod-bar span, .pod-bar { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+body.light .pod-2 .pod-bar { background: linear-gradient(180deg, #f1f5f9, #94a3b8); }
+@media (max-width: 420px) {
+  .podium { gap: 8px; padding: 22px 6px 18px; }
+  .pod-avatar { width: 46px; height: 46px; font-size: 1.4rem; }
+  .pod-1 .pod-bar { height: 78px; }
+  .pod-2 .pod-bar { height: 54px; }
+  .pod-3 .pod-bar { height: 40px; }
+}
+
 /* ---------- Cloud save status ---------- */
 .cloud-status {
   margin-top: 10px; font-size: 0.75rem; color: var(--muted);

@@ -564,6 +564,7 @@ function renderLeaderboard() {
   });
   if (user) rows.push({ username: user.username, avatar: user.avatar, xp: user.xp || 0, me: true });
   rows.sort(function (a, b) { return b.xp - a.xp; });
+  renderPodium(rows);
 
   body.innerHTML = "";
   rows.slice(0, 10).forEach(function (r, i) {
@@ -586,6 +587,45 @@ function renderLeaderboard() {
     score.textContent = r.xp.toLocaleString();
     row.appendChild(rank); row.appendChild(player); row.appendChild(level); row.appendChild(score);
     body.appendChild(row);
+  });
+}
+
+
+function renderPodium(rows) {
+  const pod = $("#podium");
+  if (!pod) return;
+  pod.innerHTML = "";
+  const top3 = rows.slice(0, 3);
+  const order = [1, 0, 2];
+  order.forEach(function (idx) {
+    const r = top3[idx];
+    if (!r) return;
+    const place = idx + 1;
+    const slot = document.createElement("div");
+    slot.className = "pod-slot pod-" + place;
+    if (place === 1) {
+      const crown = document.createElement("div");
+      crown.className = "pod-crown";
+      crown.textContent = "\ud83c\udfc6";
+      slot.appendChild(crown);
+    }
+    const av = document.createElement("div");
+    av.className = "pod-avatar";
+    paintAvatar(av, r.avatar);
+    const name = document.createElement("div");
+    name.className = "pod-name";
+    name.textContent = r.username + (r.me ? t("you") : "");
+    const xp = document.createElement("div");
+    xp.className = "pod-xp";
+    xp.textContent = r.xp.toLocaleString() + " XP \u2022 LV " + levelOf(r.xp);
+    const bar = document.createElement("div");
+    bar.className = "pod-bar";
+    bar.textContent = String(place);
+    slot.appendChild(av);
+    slot.appendChild(name);
+    slot.appendChild(xp);
+    slot.appendChild(bar);
+    pod.appendChild(slot);
   });
 }
 
