@@ -408,6 +408,7 @@ body {
 .game-hud { display: flex; gap: 26px; justify-content: center; font-weight: 700; flex-wrap: wrap; }
 .game-hud span b { color: var(--neon-2); }
 .game-desc { color: var(--muted); font-size: 0.92rem; max-width: 380px; }
+.survival-frame { width: 100%; max-width: 860px; height: 68vh; min-height: 420px; border: 1px solid var(--neon-2); border-radius: 10px; background: #0a0d18; display: block; margin: 0 auto; }
 
 .click-target {
   width: 130px; height: 130px; border-radius: 50%; border: 2px solid var(--neon);
