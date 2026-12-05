@@ -2530,20 +2530,56 @@ function init() {
   setupCopyProtection();
 
   const themeBtn = $("#themeToggle");
+  const themeMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+  let themeLongPressed = false;
+  function themeSaved() {
+    const v = LS.get("lmao_theme", "");
+    return v === "light" || v === "dark" ? v : null;
+  }
+  function effectiveTheme() {
+    const saved = themeSaved();
+    if (saved) return saved;
+    return themeMQ && themeMQ.matches ? "light" : "dark";
+  }
   function applyTheme() {
-    const theme = LS.get("lmao_theme", "dark");
+    const theme = effectiveTheme();
     document.body.classList.toggle("light", theme === "light");
-    if (themeBtn) themeBtn.textContent = theme === "light" ? "☀️" : "🌙";
+    if (themeBtn) {
+      themeBtn.textContent = theme === "light" ? "☀️" : "🌙";
+      themeBtn.title = themeSaved() ? "Theme: " + theme : "Theme: Auto (follows your device) — hold to re-enable";
+    }
+  }
+  function clearSavedTheme() {
+    try { localStorage.removeItem("lmao_theme"); } catch (e) {}
   }
   if (themeBtn) {
     applyTheme();
+    let pressTimer = null;
     themeBtn.addEventListener("click", function () {
-      const next = LS.get("lmao_theme", "dark") === "light" ? "dark" : "light";
+      if (themeLongPressed) { themeLongPressed = false; return; }
+      const next = effectiveTheme() === "light" ? "dark" : "light";
       LS.set("lmao_theme", next);
       applyTheme();
       Sound.sfx("click");
       toast(next === "light" ? "☀️ Light mode ON" : "🌙 Dark mode ON");
     });
+    const startPress = function () {
+      pressTimer = setTimeout(function () {
+        themeLongPressed = true;
+        clearSavedTheme();
+        applyTheme();
+        toast("⚙️ Auto theme ON — follows your device");
+      }, 650);
+    };
+    const cancelPress = function () { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+    themeBtn.addEventListener("pointerdown", startPress);
+    themeBtn.addEventListener("pointerup", cancelPress);
+    themeBtn.addEventListener("pointerleave", cancelPress);
+  }
+  if (themeMQ) {
+    const themeMQHandler = function () { if (!themeSaved()) applyTheme(); };
+    if (themeMQ.addEventListener) themeMQ.addEventListener("change", themeMQHandler);
+    else if (themeMQ.addListener) themeMQ.addListener(themeMQHandler);
   }
 
   const langBtn = $("#langToggle");
