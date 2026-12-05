@@ -100,17 +100,28 @@
   <button id="startBtn">▶ শুরু করুন</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
 (function () {
-  var scene, camera, renderer, raycaster, groundPlane;
-  var playerGroup, gunFlash, playerRing, playerLight;
+  var scene, camera, renderer, composer, raycaster, groundPlane;
+  var playerGroup, gunFlash, playerRing, playerLight, muzzleLight, playerBody, playerShadow;
   var bullets = [], enemies = [], pickups = [], particles = [];
+  var scanRing, dust = [];
   var score = 0, health = 100, wave = 0, playing = false;
   var spawnQueue = 0, spawnTimer = 0, waveCooldown = 0;
-  var shootTimer = 0, hurtTimer = 0, shakeT = 0, elapsed = 0;
+  var shootTimer = 0, hurtTimer = 0, shakeT = 0, elapsed = 0, scanT = 0;
   var keys = {}, mouse = new THREE.Vector2(), aimPoint = new THREE.Vector3();
-  var ARENA = 55, ENEMY_COLOR = 0xff4d6d;
-  var glowTex;
+  var ARENA = 55;
+  var TYPES = {
+    normal: { color: 0xff4d6d, glow: 0xff8aa5, size: 1.7, hp: 0, speed: 0, score: 10 },
+    runner: { color: 0xffa502, glow: 0xffcf7a, size: 1.1, hp: 1, speed: 2.4, score: 15 },
+    tank:   { color: 0xb06cf7, glow: 0xd0a5ff, size: 2.7, hp: 5, speed: -0.45, score: 25 }
+  };
 
   var overlay = document.getElementById('overlay');
   var startBtn = document.getElementById('startBtn');
@@ -131,8 +142,21 @@
     g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 64, 64);
-    var tex = new THREE.CanvasTexture(c);
-    return tex;
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeSkyTexture() {
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 512;
+    var ctx = c.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, '#04060e');
+    g.addColorStop(0.55, '#0a1230');
+    g.addColorStop(0.85, '#142048');
+    g.addColorStop(1, '#241a3f');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 512);
+    return new THREE.CanvasTexture(c);
   }
 
   function makeSprite(color, scale, opacity) {
@@ -148,8 +172,8 @@
 
   function init() {
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050810);
-    scene.fog = new THREE.Fog(0x050810, 48, 120);
+    scene.background = makeSkyTexture();
+    scene.fog = new THREE.Fog(0x070b1a, 50, 125);
 
     camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 300);
     raycaster = new THREE.Raycaster();
@@ -166,6 +190,15 @@
     var dir = new THREE.DirectionalLight(0x9db3ff, 0.7);
     dir.position.set(30, 50, 20);
     scene.add(dir);
+
+    if (THREE.EffectComposer && THREE.UnrealBloomPass) {
+      composer = new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene, camera));
+      var bloom = new THREE.UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.85, 0.55, 0.12
+      );
+      composer.addPass(bloom);
+    }
 
     buildWorld();
     buildPlayer();
@@ -204,6 +237,20 @@
     grid.material.opacity = 0.55;
     scene.add(grid);
 
+    var tileColors = [0x2f6bff, 0x39d0ff, 0xff4d6d, 0xb06cf7];
+    for (var t = 0; t < 26; t++) {
+      var tile = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 2.6),
+        new THREE.MeshBasicMaterial({
+          color: tileColors[t % tileColors.length], transparent: true,
+          opacity: 0.18 + Math.random() * 0.14, blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      tile.rotation.x = -Math.PI / 2;
+      tile.position.set((Math.random() - 0.5) * (ARENA * 2 - 8), 0.04, (Math.random() - 0.5) * (ARENA * 2 - 8));
+      scene.add(tile);
+    }
+
     var centerRing = new THREE.Mesh(
       new THREE.RingGeometry(7.6, 8.1, 64),
       new THREE.MeshBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0.5, side: THREE.DoubleSide })
@@ -220,14 +267,22 @@
     boundary.position.y = 0.03;
     scene.add(boundary);
 
+    scanRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.9, 1, 80),
+      new THREE.MeshBasicMaterial({ color: 0x39d0ff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scanRing.rotation.x = -Math.PI / 2;
+    scanRing.position.y = 0.05;
+    scene.add(scanRing);
+
     var wallMat = new THREE.MeshLambertMaterial({ color: 0x0a1020 });
     var edgeMat = new THREE.LineBasicMaterial({ color: 0x2f6bff });
-    var h = 3, t = 1.5;
-    var wallX = new THREE.BoxGeometry(t, h, ARENA * 2 + t * 2);
-    var wallZ = new THREE.BoxGeometry(ARENA * 2 + t * 2, h, t);
+    var h = 3, wt = 1.5;
+    var wallX = new THREE.BoxGeometry(wt, h, ARENA * 2 + wt * 2);
+    var wallZ = new THREE.BoxGeometry(ARENA * 2 + wt * 2, h, wt);
     var defs = [
-      [wallX, -ARENA - t / 2, 0], [wallX, ARENA + t / 2, 0],
-      [wallZ, 0, -ARENA - t / 2], [wallZ, 0, ARENA + t / 2]
+      [wallX, -ARENA - wt / 2, 0], [wallX, ARENA + wt / 2, 0],
+      [wallZ, 0, -ARENA - wt / 2], [wallZ, 0, ARENA + wt / 2]
     ];
     for (var i = 0; i < defs.length; i++) {
       var w = new THREE.Mesh(defs[i][0], wallMat);
@@ -236,6 +291,20 @@
       w.add(edges);
       w.add(makeSprite(0x2f6bff, 26, 0.28));
       scene.add(w);
+    }
+
+    var towerMat = new THREE.MeshLambertMaterial({ color: 0x101830 });
+    var topMat = new THREE.MeshBasicMaterial({ color: 0x39d0ff });
+    var corner = ARENA - 4;
+    var corners = [[-corner, -corner], [corner, -corner], [-corner, corner], [corner, corner]];
+    for (var cIdx = 0; cIdx < corners.length; cIdx++) {
+      var tw = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.7, 7, 8), towerMat);
+      tw.position.set(corners[cIdx][0], 3.5, corners[cIdx][1]);
+      var cap = new THREE.Mesh(new THREE.SphereGeometry(0.8, 12, 12), topMat);
+      cap.position.y = 3.9;
+      tw.add(cap);
+      tw.add(makeSprite(0x39d0ff, 6, 0.7));
+      scene.add(tw);
     }
 
     var starGeo = new THREE.BufferGeometry();
@@ -249,22 +318,36 @@
       map: glowTex, depthWrite: false, blending: THREE.AdditiveBlending
     }));
     scene.add(stars);
+
+    for (var d = 0; d < 46; d++) {
+      var p = makeSprite(d % 3 === 0 ? 0xff8aa5 : 0x6fa0ff, 0.55, 0.4);
+      p.position.set((Math.random() - 0.5) * ARENA * 2, Math.random() * 10, (Math.random() - 0.5) * ARENA * 2);
+      p.userData = { vy: 0.3 + Math.random() * 0.5 };
+      scene.add(p);
+      dust.push(p);
+    }
   }
 
   function buildPlayer() {
     playerGroup = new THREE.Group();
 
-    var body = new THREE.Mesh(
+    playerBody = new THREE.Mesh(
       new THREE.CylinderGeometry(0.9, 1.1, 3, 12),
       new THREE.MeshLambertMaterial({ color: 0x2f6bff, emissive: 0x122a7a })
     );
-    body.position.y = 1.5;
+    playerBody.position.y = 1.5;
+
+    var head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.75, 14, 14),
+      new THREE.MeshLambertMaterial({ color: 0x1d4ed8, emissive: 0x0a1a4a })
+    );
+    head.position.y = 3.25;
 
     var visor = new THREE.Mesh(
       new THREE.BoxGeometry(1.2, 0.35, 0.3),
       new THREE.MeshBasicMaterial({ color: 0x7df9ff })
     );
-    visor.position.set(0, 2.4, 0.85);
+    visor.position.set(0, 3.3, 0.65);
 
     var gun = new THREE.Mesh(
       new THREE.BoxGeometry(0.4, 0.4, 2.2),
@@ -275,6 +358,9 @@
     gunFlash = makeSprite(0xfff3b0, 0.01, 0.95);
     gunFlash.position.set(0.9, 1.8, 2.3);
 
+    muzzleLight = new THREE.PointLight(0xfff3b0, 0, 14);
+    muzzleLight.position.set(0.9, 1.8, 2.3);
+
     playerRing = new THREE.Mesh(
       new THREE.TorusGeometry(1.9, 0.09, 10, 40),
       new THREE.MeshBasicMaterial({ color: 0x39d0ff, transparent: true, opacity: 0.85 })
@@ -282,35 +368,75 @@
     playerRing.rotation.x = -Math.PI / 2;
     playerRing.position.y = 0.12;
 
-    playerLight = new THREE.PointLight(0x39d0ff, 1.1, 20);
-    playerLight.position.set(0, 2.4, 0);
+    playerShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(1.5, 24),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false })
+    );
+    playerShadow.rotation.x = -Math.PI / 2;
+    playerShadow.position.y = 0.06;
 
-    playerGroup.add(body, visor, gun, gunFlash, playerRing, playerLight);
+    playerLight = new THREE.PointLight(0x39d0ff, 1.1, 20);
+    playerLight.position.set(0, 2.8, 0);
+
+    playerGroup.add(playerBody, head, visor, gun, gunFlash, muzzleLight, playerRing, playerShadow, playerLight);
     playerGroup.position.set(0, 0, 0);
     scene.add(playerGroup);
   }
 
+  function pickEnemyType() {
+    var roll = Math.random();
+    if (wave >= 3 && roll < 0.14) return 'tank';
+    if (wave >= 2 && roll < 0.42) return 'runner';
+    return 'normal';
+  }
+
   function spawnEnemy() {
-    var size = 1.6 + Math.random() * 0.6;
-    var enemy = new THREE.Mesh(
+    var type = pickEnemyType();
+    var cfg = TYPES[type];
+    var size = cfg.size + Math.random() * 0.3;
+    var enemy = new THREE.Group();
+
+    var body = new THREE.Mesh(
       new THREE.BoxGeometry(size, size * 1.8, size),
-      new THREE.MeshLambertMaterial({ color: ENEMY_COLOR, emissive: 0x571226 })
+      new THREE.MeshLambertMaterial({ color: cfg.color, emissive: 0x33101a })
     );
+    enemy.add(body);
+
+    if (type === 'tank') {
+      var padMat = new THREE.MeshLambertMaterial({ color: 0x7a3fd1, emissive: 0x1d0a33 });
+      var p1 = new THREE.Mesh(new THREE.BoxGeometry(size * 0.45, size * 1.1, size * 0.7), padMat);
+      p1.position.set(size * 0.72, 0, 0);
+      var p2 = p1.clone();
+      p2.position.x = -size * 0.72;
+      enemy.add(p1, p2);
+    } else if (type === 'runner') {
+      var fin = new THREE.Mesh(
+        new THREE.BoxGeometry(size * 0.18, size * 0.9, size * 0.5),
+        new THREE.MeshLambertMaterial({ color: 0xd18800, emissive: 0x332200 })
+      );
+      fin.position.y = size * 1.15;
+      enemy.add(fin);
+    }
+
     var eyeMat = new THREE.MeshBasicMaterial({ color: 0xffe25c });
     var e1 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.1), eyeMat);
     var e2 = e1.clone();
     e1.position.set(-0.35, size * 0.4, size / 2 + 0.02);
     e2.position.set(0.35, size * 0.4, size / 2 + 0.02);
     enemy.add(e1, e2);
-    enemy.add(makeSprite(ENEMY_COLOR, 3.4, 0.45));
+    enemy.add(makeSprite(cfg.glow, size * 2.4, 0.45));
 
     var angle = Math.random() * Math.PI * 2;
     var r = ARENA - 3;
     enemy.position.set(Math.cos(angle) * r, size * 0.9, Math.sin(angle) * r);
     enemy.userData = {
-      hp: 2 + Math.floor(wave / 2),
-      speed: 4.5 + wave * 0.25 + Math.random() * 1.5,
-      hurt: 0, spawnT: 0.4, baseY: size * 0.9, phase: Math.random() * Math.PI * 2
+      type: type,
+      hp: cfg.hp + Math.floor(wave / 2),
+      speed: 4.5 + wave * 0.25 + Math.random() * 1.5 + cfg.speed,
+      hurt: 0, spawnT: 0.4, baseY: size * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      hitR: 2.2 + size * 0.55,
+      score: cfg.score
     };
     enemy.scale.set(0.01, 0.01, 0.01);
     scene.add(enemy);
@@ -353,6 +479,7 @@
 
     gunFlash.scale.set(1.4, 1.4, 1);
     gunFlash.userData = { t: 0.06 };
+    muzzleLight.intensity = 2.6;
   }
 
   function burst(pos, color, count) {
@@ -449,6 +576,7 @@
     shootTimer -= dt;
     if (mouse.down && shootTimer <= 0) { shoot(); shootTimer = 0.16; }
 
+    muzzleLight.intensity *= 0.72;
     if (gunFlash.userData && gunFlash.userData.t > 0) {
       gunFlash.userData.t -= dt;
       if (gunFlash.userData.t <= 0) gunFlash.scale.set(0.01, 0.01, 1);
@@ -456,6 +584,20 @@
 
     playerRing.rotation.z += dt * 1.6;
     playerRing.position.y = 0.12 + Math.sin(elapsed * 2.4) * 0.05;
+    playerBody.position.y = 1.5 + Math.sin(elapsed * 2) * 0.07;
+    playerShadow.scale.setScalar(1 - Math.sin(elapsed * 2) * 0.04);
+
+    scanT += dt;
+    if (scanT > 5) scanT = 0;
+    var sp = scanT / 5;
+    scanRing.scale.setScalar(1 + sp * (ARENA - 2));
+    scanRing.material.opacity = playing ? 0.35 * (1 - sp) : 0;
+
+    for (var dIdx = 0; dIdx < dust.length; dIdx++) {
+      var dp = dust[dIdx];
+      dp.position.y += dp.userData.vy * dt;
+      if (dp.position.y > 11) dp.position.y = 0.2;
+    }
 
     if (spawnQueue > 0) {
       spawnTimer -= dt;
@@ -475,16 +617,18 @@
       if (!dead) {
         for (j = enemies.length - 1; j >= 0; j--) {
           var e = enemies[j];
-          if (b.position.distanceToSquared(e.position) < 6.5) {
+          var rr = e.userData.hitR;
+          if (b.position.distanceToSquared(e.position) < rr * rr) {
             e.userData.hp--;
             e.userData.hurt = 0.1;
             dead = true;
             if (e.userData.hp <= 0) {
-              burst(e.position, 0xff8aa5, 9);
+              var cfgGlow = TYPES[e.userData.type].glow;
+              burst(e.position, cfgGlow, 9);
               burst(e.position, 0xffe25c, 4);
               scene.remove(e);
               enemies.splice(j, 1);
-              score += 10 * wave;
+              score += e.userData.score * wave;
               if (Math.random() < 0.14) spawnPickup(e.position);
             }
             break;
@@ -511,11 +655,11 @@
       en.position.y = en.userData.baseY + Math.sin(elapsed * 4 + en.userData.phase) * 0.16;
       if (en.userData.hurt > 0) {
         en.userData.hurt -= dt;
-        en.material.color.setHex(0xffffff);
+        en.children[0].material.color.setHex(0xffffff);
       } else {
-        en.material.color.setHex(ENEMY_COLOR);
+        en.children[0].material.color.setHex(TYPES[en.userData.type].color);
       }
-      if (dist < 2.2 && hurtTimer <= 0) {
+      if (dist < 2.2 + (en.userData.type === 'tank' ? 1.2 : 0) && hurtTimer <= 0) {
         health -= 10;
         hurtTimer = 0.6;
         shakeT = 0.3;
@@ -572,7 +716,8 @@
     camera.position.lerp(camPos, 0.08);
     camera.lookAt(camTarget.x, 0, camTarget.z);
 
-    renderer.render(scene, camera);
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
   }
 
   function onMouseMove(e) {
@@ -584,6 +729,7 @@
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (composer) composer.setSize(window.innerWidth, window.innerHeight);
   }
 
   init();
