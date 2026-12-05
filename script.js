@@ -2032,7 +2032,7 @@ function gameSurvival3d() {
   window.addEventListener("message", survival3dHandler);
   stageHTML(
     '<p class="game-desc">WASD — চলাফেরা | Mouse — লক্ষ্য | Click — গুলি | Esc — বের হও</p>' +
-    '<iframe class="survival-frame" src="3d-survival.html" title="3D Survival"></iframe>'
+    '<iframe class="survival-frame" src="3d-survival.html?v=6" title="3D Survival"></iframe>'
   );
   const frame = document.querySelector("#gameStage iframe");
   if (frame) frame.focus();
@@ -2623,7 +2623,9 @@ function init() {
   if (weeklyBtn) weeklyBtn.addEventListener("click", claimWeekly);
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    navigator.serviceWorker.register("sw.js").catch(function () {});
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      reg.update().catch(function () {});
+    }).catch(function () {});
   }
   let installEvent = null;
   window.addEventListener("beforeinstallprompt", function (e) {
