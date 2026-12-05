@@ -22,7 +22,7 @@ var LS = {
 
 var I18N = {
   en: {
-    backGames: "Spotify Camp Nou",
+    backGames: "LMAO GAMING",
     tMusic: "\uD83C\uDFB5 Spotify Camp Nou",
     heroSub: "Upload your own songs and listen with a neon player \u2014 or paste a YouTube link. Everything stays on your device.",
     tabMySongs: "My Songs",
@@ -37,7 +37,7 @@ var I18N = {
     ytPlayBtn: "Play",
     ytEmpty: "Paste a link above and press Play \uD83C\uDFB6",
     footerText: "Made with \uD83D\uDC9C for music lovers.",
-    backGames2: "\uD83C\uDFAE Back to Spotify Camp Nou",
+    backGames2: "\uD83C\uDFAE Back to LMAO GAMING",
     nowPlaying: "Now playing",
     yourDevice: "Your device",
     toastAdded: "song(s) added",
@@ -48,7 +48,7 @@ var I18N = {
     confirmDel: "Remove this song from the list?"
   },
   bn: {
-    backGames: "Spotify Camp Nou",
+    backGames: "LMAO GAMING",
     tMusic: "\uD83C\uDFB5 Spotify Camp Nou",
     heroSub: "\u09A8\u09BF\u099C\u09C7\u09B0 \u0997\u09BE\u09A8 \u0985\u09AA\u09B2\u09CB\u09A1 \u0995\u09B0\u09C7 \u09A8\u09BF\u0993\u09A8 \u09AA\u09CD\u09B2\u09C7\u09DF\u09BE\u09B0\u09C7 \u09B6\u09C1\u09A8\u09C1\u09A8 \u2014 \u0985\u09A5\u09AC\u09BE YouTube \u09B2\u09BF\u0999\u09CD\u0995 \u09A6\u09BF\u09A8\u0964 \u09B8\u09AC \u0986\u09AA\u09A8\u09BE\u09B0 \u09A1\u09BF\u09AD\u09BE\u0987\u09B8\u09C7\u0987 \u09A5\u09BE\u0995\u09AC\u09C7\u0964",
     tabMySongs: "\u0986\u09AE\u09BE\u09B0 \u0997\u09BE\u09A8",
@@ -63,7 +63,7 @@ var I18N = {
     ytPlayBtn: "\u09AA\u09CD\u09B2\u09C7",
     ytEmpty: "\u0989\u09AA\u09B0\u09C7 \u09B2\u09BF\u0999\u09CD\u0995 \u09A6\u09BF\u09DF\u09C7 Play \u099A\u09BE\u09AA\u09C1\u09A8 \uD83C\uDFB6",
     footerText: "\u09AE\u09BE\u09DF\u09C1\u099C\u09BF\u0995 \u09AD\u09B2\u09CB\u09AC\u09BE\u09B8\u09C0\u09A6\u09C7\u09B0 \u099C\u09A8\u09CD\u09AF \uD83D\uDC9C \u09A6\u09BF\u09DF\u09C7 \u09AC\u09BE\u09A8\u09BE\u09A8\u09CB\u0964",
-    backGames2: "\uD83C\uDFAE Spotify Camp Nou \u098F \u09AB\u09BF\u09B0\u09C1\u09A8",
+    backGames2: "\uD83C\uDFAE LMAO GAMING \u098F \u09AB\u09BF\u09B0\u09C1\u09A8",
     nowPlaying: "\u098F\u0996\u09A8 \u09AC\u09BE\u099C\u099B\u09C7",
     yourDevice: "\u0986\u09AA\u09A8\u09BE\u09B0 \u09A1\u09BF\u09AD\u09BE\u0987\u09B8",
     toastAdded: "\u099F\u09BF \u0997\u09BE\u09A8 \u09AF\u09CB\u0997 \u09B9\u09DF\u09C7\u099B\u09C7",
