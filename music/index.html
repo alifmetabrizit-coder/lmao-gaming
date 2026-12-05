@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMAO MUSIC — Song Player</title>
+  <meta name="description" content="LMAO MUSIC — play your own songs and YouTube music with a neon player." />
+  <link rel="icon" type="image/svg+xml" href="../logo.svg" />
+  <link rel="apple-touch-icon" href="../icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <nav class="navbar container">
+      <a href="index.html" class="logo">
+        <svg class="logo-emblem" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8b5cf6"/><stop offset="0.55" stop-color="#6d28d9"/><stop offset="1" stop-color="#2e1065"/>
+            </linearGradient>
+            <linearGradient id="lgL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8b4fe"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#lgBg)" stroke="#c084fc" stroke-width="2"/>
+          <rect x="20" y="11" width="10" height="37" rx="2.5" fill="url(#lgL)"/>
+          <rect x="20" y="38" width="30" height="10" rx="2.5" fill="url(#lgL)"/>
+          <rect x="47" y="49" width="6" height="6" rx="1.5" fill="#4ade80"/>
+        </svg>
+        <span class="logo-text"><span class="logo-lmao">LMAO</span> MUSIC<span class="logo-dot">_</span></span>
+      </a>
+      <div class="nav-actions">
+        <button class="icon-btn lang-btn" id="langToggle" title="ভাষা / Language">বাং</button>
+        <a class="btn btn-ghost btn-sm" href="../">🎮 <span data-i18n="backGames">LMAO GAMING</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1 class="hero-title"><span data-i18n="tMusic">🎵 LMAO MUSIC</span></h1>
+      <p class="hero-sub" data-i18n="heroSub">Upload your own songs and listen with a neon player — or paste a YouTube link. Everything stays on your device.</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" id="tabSongs">🎧 <span data-i18n="tabMySongs">My Songs</span></button>
+      <button class="tab" id="tabYouTube">📺 <span data-i18n="tabYouTube">YouTube</span></button>
+    </div>
+
+    <!-- MY SONGS TAB -->
+    <section id="panelSongs">
+      <div class="card player-card">
+        <div class="player-left">
+          <div class="art" id="art">
+            <span class="art-disc" id="artDisc">💿</span>
+          </div>
+          <canvas id="viz" width="300" height="64" class="viz"></canvas>
+        </div>
+        <div class="player-right">
+          <h2 class="now-title" id="nowTitle" data-i18n="pickFirst">Pick a song to start 🎧</h2>
+          <p class="now-artist" id="nowArtist">—</p>
+          <div class="seek-row">
+            <span class="time" id="tCur">0:00</span>
+            <input type="range" id="seek" class="seek" min="0" max="100" value="0" step="0.1" />
+            <span class="time" id="tDur">0:00</span>
+          </div>
+          <div class="controls">
+            <button class="ctrl" id="btnShuffle" title="Shuffle">🔀</button>
+            <button class="ctrl big" id="btnPrev" title="Previous">⏮️</button>
+            <button class="ctrl big primary" id="btnPlay" title="Play / Pause">▶️</button>
+            <button class="ctrl big" id="btnNext" title="Next">⏭️</button>
+            <button class="ctrl" id="btnRepeat" title="Repeat">🔁</button>
+          </div>
+          <div class="vol-row">
+            <span>🔊</span>
+            <input type="range" id="vol" class="seek vol" min="0" max="100" value="80" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card upload-card">
+        <label class="upload-zone" id="uploadZone">
+          <span class="upload-emoji">📤</span>
+          <span data-i18n="uploadText">Tap to add songs (MP3, WAV, OGG, M4A...)</span>
+          <span class="upload-hint" data-i18n="uploadHint">Songs stay on your device — nothing is uploaded anywhere.</span>
+          <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+        </label>
+      </div>
+
+      <div class="card list-card">
+        <h3 class="list-title" data-i18n="playlist">🎼 Playlist</h3>
+        <ul class="song-list" id="songList"></ul>
+        <p class="empty-msg" id="emptyMsg" data-i18n="emptyPlaylist">No songs yet — add some above! 👆</p>
+      </div>
+    </section>
+
+    <!-- YOUTUBE TAB -->
+    <section id="panelYT" class="hidden">
+      <div class="card yt-card">
+        <h3 class="list-title" data-i18n="ytTitle">📺 Play from YouTube</h3>
+        <p class="yt-desc" data-i18n="ytDesc">Paste any YouTube song link — it plays right here, full credits go to the original uploader.</p>
+        <div class="yt-row">
+          <input type="text" class="yt-input" id="ytUrl" placeholder="https://www.youtube.com/watch?v=..." />
+          <button class="btn btn-primary" id="ytPlay">▶️ <span data-i18n="ytPlayBtn">Play</span></button>
+        </div>
+        <div class="yt-frame-wrap">
+          <iframe id="ytFrame" title="YouTube player" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <p class="yt-empty" id="ytEmpty" data-i18n="ytEmpty">Paste a link above and press Play 🎶</p>
+        </div>
+        <ul class="song-list" id="ytList"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><span class="logo-lmao">LMAO</span> MUSIC © 2025 — <span data-i18n="footerText">Made with 💜 for music lovers.</span></p>
+      <div class="footer-links">
+        <a href="../" data-i18n="backGames2">🎮 Back to LMAO GAMING</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="music.js"></script>
+</body>
+</html>
