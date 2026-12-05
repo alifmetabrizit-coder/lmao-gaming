@@ -92,6 +92,7 @@ function setLang(l) {
 
 /* ---------------- Game catalog ---------------- */
 const GAMES = [
+  { id: "survival3d", title: "3D Survival", category: "arcade", emoji: "🧟", tag: "3D", desc: "Wave after wave of enemies in a real 3D arena — WASD to move, mouse to aim, click to shoot. How long can you survive?", descBn: "আসল 3D এরিনায় ঢেউয়ের পর ঢেউ শত্রু — WASD দিয়ে চলো, মাউসে লক্ষ্য করো, ক্লিকে গুলি। কতক্ষণ বাঁচতে পারবে?" },
   { id: "click", title: "Mini Click Challenge", category: "arcade", emoji: "🖱️", tag: "Classic", hidden: true, desc: "The OG challenge — click the orb as many times as you can in 10 seconds.", descBn: "ক্লাসিক চ্যালেঞ্জ — ১০ সেকেন্ডে যত পারো অর্বে ক্লিক করো!" },
   { id: "reaction", title: "Neon Reaction Test", category: "reflex", emoji: "⚡", tag: "New", desc: "Wait for green... then SMASH. Faster reaction = bigger XP.", descBn: "সবুজ হওয়া মাত্রই SMASH! দ্রুত রিঅ্যাকশন = বেশি XP।" },
   { id: "memory", title: "Memory Match", category: "puzzle", emoji: "🧠", tag: "New", desc: "Flip cards and find all 8 emoji pairs in the fewest moves.", descBn: "কার্ড উল্টে ৮ জোড়া ইমোজি মেলাও, কম মুভে শেষ করো।" },
@@ -854,6 +855,7 @@ function openGame(id) {
   else if (id === "maze") gameMaze();
   else if (id === "duel") gameDuel();
   else if (id === "car") gameCar();
+  else if (id === "survival3d") gameSurvival3d();
 }
 
 function keyHandler(e) {
@@ -2007,6 +2009,33 @@ function duelOnlineWatch(code, mySlot, myName, words) {
       if (msgEl) msgEl.textContent = bn ? "ঘরে ঢোকা হয়েছে — হোস্টের শুরু করার অপেক্ষায়..." : "Joined — waiting for host to start...";
     }
   });
+}
+
+/* ---------- Game 14: 3D Survival ---------- */
+let survival3dHandler = null;
+function gameSurvival3d() {
+  if (survival3dHandler) {
+    window.removeEventListener("message", survival3dHandler);
+    survival3dHandler = null;
+  }
+  survival3dHandler = function (e) {
+    const d = e.data || {};
+    if (d.type === "survival3d-escape") {
+      const overlay = $("#gameModal");
+      if (overlay) overlay.classList.add("hidden");
+      stopCurrentGame();
+    } else if (d.type === "survival3d-gameover") {
+      const xp = Math.max(10, Math.round((d.score || 0) / 2));
+      awardXP("survival3d", d.score || 0, xp);
+    }
+  };
+  window.addEventListener("message", survival3dHandler);
+  stageHTML(
+    '<p class="game-desc">WASD — চলাফেরা | Mouse — লক্ষ্য | Click — গুলি | Esc — বের হও</p>' +
+    '<iframe class="survival-frame" src="3d-survival.html" title="3D Survival"></iframe>'
+  );
+  const frame = document.querySelector("#gameStage iframe");
+  if (frame) frame.focus();
 }
 
 /* ---------- Game 13: Pixel Car Racer ---------- */
