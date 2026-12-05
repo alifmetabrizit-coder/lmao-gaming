@@ -543,6 +543,7 @@ body {
   .form-row { grid-template-columns: 1fr; }
   .user-chip-name { max-width: 70px; }
   .hero-cta .btn { width: 100%; }
+  .logo { font-size: 1.02rem; }
 }
 
 /* ---------- Game 6: Neon Snake ---------- */

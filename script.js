@@ -1,5 +1,5 @@
 /* ============================================================
-   LMAO GAMING — script.js
+   Spotify Camp Nou — script.js
    Features: auth, profile dashboard, daily rewards, leaderboard,
    5 mini-games, search/filters, sound (WebAudio), neon UI logic
    ============================================================ */
@@ -40,7 +40,7 @@ const I18N = {
     rewardTitle: "🎁 Daily Login Reward", rewardDesc: "Log in every day for bigger bonuses. Miss a day and the streak resets!",
     bestTitle: "🥇 Your High Scores", badgesTitle: "🏅 Achievements", weeklyTitle: "📅 Weekly Challenge",
     playNow: "▶ Play Now", best: "🏆 Best: ", install: "Install App",
-    tAbout: "💫 About", tLmao: "LMAO GAMING", tContactEmoji: "📬", tContact: "Contact Us",
+    tAbout: "💫 About", tLmao: "Spotify Camp Nou", tContactEmoji: "📬", tContact: "Contact Us",
     contactSub: "Found a bug, want a game, or just want to say GG? Drop us a message.",
     lblName: "Name", lblEmail: "Email", lblSubject: "Subject", lblMessage: "Message", contactSend: "🚀 Send Message",
     login: "Log In", signup: "Sign Up", footerText: "Made with 💜 for gamers.",
@@ -65,7 +65,7 @@ const I18N = {
     rewardTitle: "🎁 ডেইলি লগইন রিওয়ার্ড", rewardDesc: "প্রতিদিন লগইন করুন, বোনাস বাড়বে। একদিন মিস করলে streak রিসেট!",
     bestTitle: "🥇 আপনার হাই স্কোর", badgesTitle: "🏅 অ্যাচিভমেন্ট", weeklyTitle: "📅 সাপ্তাহিক চ্যালেঞ্জ",
     playNow: "▶ এখনই খেলুন", best: "🏆 সেরা: ", install: "অ্যাপ ইনস্টল",
-    tAbout: "💫 আমাদের সম্পর্কে", tLmao: "LMAO GAMING", tContactEmoji: "📬", tContact: "যোগাযোগ করুন",
+    tAbout: "💫 আমাদের সম্পর্কে", tLmao: "Spotify Camp Nou", tContactEmoji: "📬", tContact: "যোগাযোগ করুন",
     contactSub: "বাগ পেয়েছেন, গেম চান নাকি শুধু GG বলতে চান? মেসেজ পাঠান।",
     lblName: "নাম", lblEmail: "ইমেইল", lblSubject: "বিষয়", lblMessage: "মেসেজ", contactSend: "🚀 মেসেজ পাঠান",
     login: "লগইন", signup: "সাইন আপ", footerText: "গেমারদের জন্য 💜 দিয়ে বানানো।",
@@ -362,7 +362,7 @@ function handleSignup(e) {
   LS.set(KEYS.SESSION, username);
   closeModal($("#signupForm"));
   Sound.sfx("win");
-  toast("Welcome to LMAO GAMING, " + username + "! 🎉", "success");
+  toast("Welcome to Spotify Camp Nou, " + username + "! 🎉", "success");
   updateAuthUI();
   renderProfile();
   renderLeaderboard();
@@ -2295,7 +2295,7 @@ function setupContact() {
 
 /* ---------------- Copy protection ---------------- */
 function setupCopyProtection() {
-  function warn() { toast("🔒 Copying is disabled on LMAO GAMING!", "error"); Sound.sfx("lose"); }
+  function warn() { toast("🔒 Copying is disabled on Spotify Camp Nou!", "error"); Sound.sfx("lose"); }
 
   document.addEventListener("contextmenu", function (e) {
     if (e.target.closest && e.target.closest("#userChip")) return;
@@ -2625,7 +2625,7 @@ function init() {
     });
     chip.addEventListener("contextmenu", function (e) {
       e.preventDefault();
-      if (confirm("Log out of LMAO GAMING?")) logout();
+      if (confirm("Log out of Spotify Camp Nou?")) logout();
     });
   }
 

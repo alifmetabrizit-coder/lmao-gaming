@@ -176,4 +176,5 @@ main { padding-bottom: 40px; }
   .player-right { width: 100%; }
   .viz { width: 100%; }
   .footer-inner { flex-direction: column; }
+  .logo { font-size: 1.02rem; }
 }
