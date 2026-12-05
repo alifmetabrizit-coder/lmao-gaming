@@ -1170,7 +1170,7 @@ function gameSnake() {
     if (!ctx) return;
     ctx.fillStyle = "#0d0b18";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "rgba(168, 85, 247, 0.08)";
+    ctx.fillStyle = "rgba(47, 107, 255, 0.08)";
     for (let gx = 0; gx < COLS; gx++) {
       for (let gy = 0; gy < ROWS; gy++) {
         ctx.fillRect(gx * CELL, gy * CELL, 1, 1);
@@ -1180,9 +1180,9 @@ function gameSnake() {
     ctx.shadowBlur = 12;
     ctx.fillStyle = "#34d399";
     ctx.fillRect(food.x * CELL + 3, food.y * CELL + 3, CELL - 6, CELL - 6);
-    ctx.shadowColor = "#a855f7";
+    ctx.shadowColor = "#2f6bff";
     snake.forEach(function (seg, i) {
-      ctx.fillStyle = i === 0 ? "#c084fc" : "#a855f7";
+      ctx.fillStyle = i === 0 ? "#ff4d6d" : "#2f6bff";
       ctx.shadowBlur = i === 0 ? 16 : 8;
       ctx.fillRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2);
     });
@@ -1545,15 +1545,15 @@ function gameRunner() {
     }
     ctx.fillStyle = "#0d0b18";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "rgba(168, 85, 247, 0.5)";
+    ctx.strokeStyle = "rgba(47, 107, 255, 0.5)";
     ctx.beginPath(); ctx.moveTo(0, GROUND + 1); ctx.lineTo(canvas.width, GROUND + 1); ctx.stroke();
-    ctx.fillStyle = "rgba(168, 85, 247, 0.08)";
+    ctx.fillStyle = "rgba(47, 107, 255, 0.08)";
     for (let i = 0; i < 8; i++) {
       const sx = (i * 60 - (dist % 60) + canvas.width) % (canvas.width + 60);
       ctx.fillRect(sx, GROUND - 40, 2, 40);
     }
-    ctx.shadowColor = "#c084fc"; ctx.shadowBlur = 14;
-    ctx.fillStyle = "#c084fc";
+    ctx.shadowColor = "#ff4d6d"; ctx.shadowBlur = 14;
+    ctx.fillStyle = "#ff4d6d";
     ctx.fillRect(PX, py, PSIZE, PSIZE);
     ctx.shadowColor = "#f43f5e";
     ctx.fillStyle = "#f43f5e";
@@ -1626,7 +1626,7 @@ function gameMaze() {
   function draw() {
     ctx.fillStyle = "#0d0b18";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "rgba(236, 233, 247, 0.85)";
+    ctx.strokeStyle = "rgba(233, 237, 251, 0.85)";
     ctx.lineWidth = 2;
     for (let x = 0; x < COLS; x++) {
       for (let y = 0; y < ROWS; y++) {
@@ -1644,9 +1644,9 @@ function gameMaze() {
     ctx.textAlign = "center";
     ctx.fillStyle = "#34d399";
     ctx.fillText("🏁", (COLS - 1) * CELL + CELL / 2, (ROWS - 1) * CELL + CELL / 2);
-    ctx.shadowColor = "#c084fc";
+    ctx.shadowColor = "#ff4d6d";
     ctx.shadowBlur = 12;
-    ctx.fillStyle = "#c084fc";
+    ctx.fillStyle = "#ff4d6d";
     ctx.beginPath();
     ctx.arc(px * CELL + CELL / 2, py * CELL + CELL / 2, CELL / 3, 0, Math.PI * 2);
     ctx.fill();
@@ -2054,7 +2054,7 @@ function gameCar() {
     if (over || countdown > 0) return;
     if (rpm >= 92) {
       if (gear >= GEARS - 1) { boost = Math.max(boost, 0.7); setMsg("NITRO!", "#4ade80"); }
-      else { gear++; rivalCheck(); rpm = 55; setMsg("GOOD SHIFT", "#c084fc"); }
+      else { gear++; rivalCheck(); rpm = 55; setMsg("GOOD SHIFT", "#ff4d6d"); }
       Sound.sfx("point");
     } else if (rpm >= 70) {
       if (gear >= GEARS - 1) { boost = Math.max(boost, 1.0); setMsg("PERFECT NITRO!", "#4ade80"); }
@@ -2123,7 +2123,7 @@ function gameCar() {
     ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 26; i++) {
       const sx = (i * 97 + 31) % W, sy = (i * 53) % 70;
-      pix(sx, sy, 2, 2, "rgba(192,132,252,0.35)");
+      pix(sx, sy, 2, 2, "rgba(255,77,109,0.35)");
     }
     const camX = Math.max(dist, rivalDist) - 95;
     const toX = function (m) { return 42 + (m - camX) * PX_M; };
@@ -2133,13 +2133,13 @@ function gameCar() {
     pix(0, 118, W, 3, "#2a2145");
     pix(0, 196, W, 3, "#2a2145");
     const off = (camX * PX_M) % 44;
-    for (let x = -off; x < W; x += 44) pix(x, 117, 22, 3, "rgba(168,85,247,0.4)");
+    for (let x = -off; x < W; x += 44) pix(x, 117, 22, 3, "rgba(47,107,255,0.4)");
 
     for (let m = Math.ceil(camX / 50) * 50; m <= FINISH; m += 50) {
       const x = toX(m);
       if (x < -10 || x > W + 10) continue;
-      pix(x, 40, 2, 156, "rgba(154,146,184,0.35)");
-      ctx.fillStyle = "rgba(154,146,184,0.7)";
+      pix(x, 40, 2, 156, "rgba(141,153,196,0.35)");
+      ctx.fillStyle = "rgba(141,153,196,0.7)";
       ctx.font = "10px monospace";
       ctx.fillText(m + "m", x + 3, 52);
     }
@@ -2154,11 +2154,11 @@ function gameCar() {
       }
     }
 
-    drawCar(toX(dist), 58, "#a855f7", "#6d28d9", boost > 0);
+    drawCar(toX(dist), 58, "#2f6bff", "#1e40af", boost > 0);
     drawCar(toX(rivalDist), 140, "#f43f5e", "#9f1239", rivalBoost > 0);
 
     ctx.font = "bold 11px monospace";
-    ctx.fillStyle = "#c084fc";
+    ctx.fillStyle = "#ff4d6d";
     ctx.fillText("YOU", 6, 54);
     ctx.fillStyle = "#f43f5e";
     ctx.fillText("RIVAL", 6, 152);
@@ -2173,7 +2173,7 @@ function gameCar() {
     if (countdown > 0) {
       const n = Math.ceil(countdown / 1000);
       ctx.font = "bold 54px monospace";
-      ctx.fillStyle = n <= 1 ? "#4ade80" : "#c084fc";
+      ctx.fillStyle = n <= 1 ? "#4ade80" : "#ff4d6d";
       ctx.globalAlpha = 0.85;
       ctx.fillText(n > 0 ? String(n) : "GO!", W / 2 - 30, H / 2 + 14);
       ctx.globalAlpha = 1;

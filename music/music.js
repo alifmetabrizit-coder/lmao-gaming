@@ -462,9 +462,9 @@ function drawViz() {
     var bh = Math.max(2, v * (h - 4));
     var x = i * bw + 1;
     var y = h - bh;
-    ctx.fillStyle = "rgba(139,92,246," + (0.35 + v * 0.65) + ")";
+    ctx.fillStyle = "rgba(47,107,255," + (0.35 + v * 0.65) + ")";
     ctx.fillRect(x, y, bw - 2, bh);
-    ctx.fillStyle = "rgba(216,180,254,0.9)";
+    ctx.fillStyle = "rgba(147,197,253,0.9)";
     ctx.fillRect(x, y, bw - 2, 2);
   }
 }
